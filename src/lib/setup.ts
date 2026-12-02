@@ -31,7 +31,12 @@ export const setupDone = (s: Setup) => (s.app ? 1 : 0) + (s.share ? 1 : 0);
 
 /** Pega o primeiro link de um texto recebido (compartilhar do Android, atalho do iPhone). */
 export function linkIn(...parts: (string | null | undefined)[]): string | null {
-  return parts.filter(Boolean).join(' ').match(/https?:\/\/[^\s]+/i)?.[0] ?? null;
+  const t = parts.filter(Boolean).join(' ');
+  const full = t.match(/https?:\/\/[^\s"'<>]+/i)?.[0];
+  if (full) return full;
+  // Sem "https://" (alguns apps mandam só "www.site.com/..." ou "site.com/..."): completa.
+  const bare = t.match(/\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}\/[^\s"'<>]*/i)?.[0];
+  return bare ? 'https://' + bare : null;
 }
 
 /** Link que chegou de fora e ainda espera para ser salvo (por exemplo, enquanto a pessoa entra na conta). */

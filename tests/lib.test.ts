@@ -288,3 +288,10 @@ describe('link do atalho', () => {
     expect(linkIn(raw)).toBe('https://www.instagram.com/p/abc/?igsh=1');
   });
 });
+describe('link sem https', () => {
+  it('completa o endereço', async () => {
+    const { linkIn } = await import('../src/lib/setup');
+    expect(linkIn('olha www.instagram.com/p/abc/')).toBe('https://www.instagram.com/p/abc/');
+    expect(linkIn('só texto')).toBeNull();
+  });
+});

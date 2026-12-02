@@ -23,7 +23,7 @@ function takeShare() {
     const url = linkIn(safeDecode(safeDecode(salvar)), q.get('url'), q.get('text'), q.get('title'));
     if (url) { localStorage.setItem(SHARE, JSON.stringify({ url, at: Date.now() })); markSetup('share'); }
     // O atalho abriu o app, mas sem link dentro: avisa, em vez de não acontecer nada.
-    else localStorage.setItem(SHARE + '.miss', String(Date.now()));
+    else localStorage.setItem(SHARE + '.miss', JSON.stringify({ at: Date.now(), got: safeDecode(salvar).slice(0, 120) }));
     history.replaceState(null, '', location.pathname);
   } catch { /* sem armazenamento */ }
 }
@@ -62,11 +62,14 @@ export async function boot() {
   /** Depois de carregar: avisa se o atalho chegou sem link. */
   const missNotice = () => {
     try {
-      const at = Number(localStorage.getItem(SHARE + '.miss') || 0);
+      const m = JSON.parse(localStorage.getItem(SHARE + '.miss') || 'null') as { at?: number; got?: string } | null;
       localStorage.removeItem(SHARE + '.miss');
-      if (at && Date.now() - at < 30 * 60 * 1000) toast('O atalho abriu o disorder, mas não mandou nenhum link. Confira a ação Abrir URLs do atalho.');
+      if (!m?.at || Date.now() - m.at > 30 * 60 * 1000) return;
+      // Mostra o que chegou: ajuda a acertar o atalho.
+      toast(m.got?.trim() ? 'O atalho mandou "' + m.got.trim() + '", sem um link dentro. Confira a ação Abrir URLs.' : 'O atalho abriu o disorder, mas chegou vazio: falta a Entrada do Atalho depois de salvar= na ação Abrir URLs.');
     } catch { /* sem armazenamento */ }
   };
+
 
   try {
     const session = await connect();
