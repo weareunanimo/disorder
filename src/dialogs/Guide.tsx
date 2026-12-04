@@ -41,8 +41,9 @@ const IllShareSheet = ({ name }: { name: string }) => (
 );
 const IllShortcut = () => (
   <Phone label="Editor do Atalhos com a ação Abrir URLs">
-    <div className="il-blk"><span>Receber <i>URLs</i> do Compartilhar</span></div>
-    <div className="il-blk hl">Abrir URLs<span className="il-code">{SHARE_HASH}<i>Entrada do Atalho</i></span></div>
+    <div className="il-blk"><span>Receber <i>URLs</i> e <i>Texto</i> do Compartilhar</span></div>
+    <div className="il-blk"><span>Obter URLs de <i>Entrada do Atalho</i></span></div>
+    <div className="il-blk hl">Abrir URLs<span className="il-code">{SHARE_HASH}<i>URLs</i></span></div>
   </Phone>
 );
 
@@ -135,14 +136,16 @@ export function Guide({ part }: { part?: 'app' | 'share' }) {
               <Steps items={[
                 <>Abra o app <b>Atalhos</b> e toque em <b>+</b>. Dê o nome <b>Salvar no disorder</b>.</>,
                 <>Volte para a lista de atalhos, <b>toque e segure</b> o atalho, escolha <b>Detalhes</b> e ligue <b>Mostrar ao Compartilhar</b>. Dentro do atalho, também dá para tocar no <b>nome</b> no topo e escolher <b>Detalhes</b>.</>,
-                <>Adicione a ação <b>Abrir URLs</b>. No endereço, cole o texto abaixo e, logo depois dele, toque em <b>Entrada do Atalho</b>.</>,
+                <>No topo do atalho, em <b>Receber</b>, deixe marcados <b>URLs</b> e <b>Texto</b>. Em "Se não houver entrada", escolha <b>Parar</b>.</>,
+                <>Busque "URL" nas ações e adicione <b>Obter URLs de</b>, usando a <b>Entrada do Atalho</b>. Ela tira só o link do que o app mandar.</>,
+                <>Adicione a ação <b>Abrir URLs</b>. No endereço, cole o texto abaixo e, logo depois dele, toque na variável <b>URLs</b>. Ela precisa aparecer como um bloquinho colorido.</>,
                 <>Pronto. Em qualquer app, <b>Compartilhar</b> e <b>Salvar no disorder</b>.</>,
               ]} />
               <div className="gd-copy">
                 <code>{addr}</code>
                 <button type="button" className="btn" onClick={() => void copy()}>{copied ? <><IcoCheck />Copiado</> : <><IcoCopy />Copiar</>}</button>
               </div>
-              <p className="gd-note">O atalho abre o disorder no Safari. Na primeira vez, entre na sua conta por lá também.</p>
+              <p className="gd-note">O atalho abre o disorder no seu navegador padrão (Safari ou Chrome). Na primeira vez, entre na sua conta por lá também. Os nomes das ações podem mudar um pouco conforme a versão do iOS: procure pela palavra URL.</p>
             </Part>
           </>
         )}
