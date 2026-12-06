@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { set, useStore } from '../store';
 import { useVisible } from '../hooks/useVisible';
-import { addLinkToNote, closeModal, dropIfEmpty, flushItems, openModal, patchItem, setArchived, startList, tagItemNew, toast } from '../actions';
+import { addLinkToNote, backToNew, closeModal, dropIfEmpty, flushItems, openModal, patchItem, setArchived, startList, tagItemNew, toast } from '../actions';
 import { Checklist } from '../components/Checklist';
 import { Jot } from '../components/Jot';
 import { useKeyboardInset } from '../hooks/useKeyboard';
@@ -165,8 +165,11 @@ export function LinkView({ id, fresh }: { id: string; fresh?: 'note' | 'list' })
     <div className="overlay lv-ov" onMouseDown={e => { if (e.target === e.currentTarget) closeModal(); }}>
       <div ref={root} className={note ? 'lv note' : 'lv r' + media.ratio.replace(':', 'x')} role="dialog" aria-modal="true" aria-labelledby="lv-t" onKeyDown={trap}>
         <div className="lv-top">
-          <button ref={close} type="button" className="lv-x" aria-label="Fechar" onClick={closeModal}><IcoX /></button>
-          {list.length > 1 && idx >= 0 && (
+          {fresh
+            ? <button ref={close} type="button" className="lv-x" aria-label="Voltar para o menu Novo" title="Voltar" onClick={backToNew}><IcoBack /></button>
+            : <button ref={close} type="button" className="lv-x" aria-label="Fechar" onClick={closeModal}><IcoX /></button>}
+          {fresh && <button type="button" className="btn primary sm lv-done" onClick={closeModal}>Salvar</button>}
+          {!fresh && list.length > 1 && idx >= 0 && (
             <span className="lv-nav" role="group" aria-label="Navegar entre os itens">
               <button type="button" aria-label="Item anterior" title="Anterior (←)" disabled={!prev} onClick={() => goTo(prev)}><IcoBack /></button>
               <span className="lv-pos" aria-live="polite">{idx + 1} de {list.length}</span>

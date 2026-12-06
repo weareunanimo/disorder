@@ -396,17 +396,15 @@ export function openLink(id: string) { set({ cardMenu: null, swipeId: null }); o
 
 export function setProfileOpen(v: boolean) { set({ profileOpen: v }); }
 
-/** Botão Colar: usa o link já detectado ou lê a área de transferência. Sem permissão ou sem link, pede para colar na barra. */
-export async function pasteFromClipboard(pasteKey: string): Promise<boolean> {
-  if (get().clip) { acceptClip(); return true; }
-  try {
-    const txt = await navigator.clipboard.readText();
-    if (containsLink(txt)) return capture(txt);
-    toast('Não achei um link copiado. Copie um link e tente de novo, ou cole no campo.');
-  } catch { toast('Cole o link no campo com ' + pasteKey + '.'); }
-  document.getElementById('nm-raw')?.focus();
-  return false;
+/** Abre a tela cheia de Novo link. Chamado no toque, para o iPhone abrir o teclado no campo. */
+export function openAddLink() {
+  set({ newMenu: false, cardMenu: null });
+  flushSync(() => set({ modal: { kind: 'add' } }));
+  if (get().clip) acceptClip();
+  else document.getElementById('add-raw')?.focus();
 }
+/** Seta de voltar das telas de criar: fecha e reabre o menu Novo, para escolher outra coisa. */
+export function backToNew() { set({ modal: null, newMenu: true }); }
 
 /* ===== Link copiado ===== */
 let clipDismissed: string | null = null, clipBusy = false;
