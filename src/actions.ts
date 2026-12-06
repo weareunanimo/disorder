@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 import { backend, get, set, type Layout, type ModalState, type Then, type Theme } from './store';
 import type { Col, Folder, Link, PreviewData, View } from './types';
-import { saveSetup, type Setup } from './lib/setup';
+import { cleanPasted, linkIn, saveSetup, type Setup } from './lib/setup';
 import { FIXED_VIEWS, EMPTY_FILTERS, isArch, visibleLinks, folderExists, isHome } from './lib/filters';
 import { isParsed, parseLink } from './lib/platforms';
 import { planAutoFolders } from './lib/auto';
@@ -396,17 +396,24 @@ export function openLink(id: string) { set({ cardMenu: null, swipeId: null }); o
 
 export function setProfileOpen(v: boolean) { set({ profileOpen: v }); }
 
-/** Botão Colar: usa o link já detectado ou lê a área de transferência. Sem permissão ou sem link, pede para colar na barra. */
-export async function pasteFromClipboard(pasteKey: string): Promise<boolean> {
+/** Colar link: usa o link já detectado ou lê a área de transferência. Devolve false quando não deu, para a tela abrir o campo de colar. */
+export async function pasteFromClipboard(): Promise<boolean> {
   if (get().clip) { acceptClip(); return true; }
-  try {
-    const txt = await navigator.clipboard.readText();
-    if (containsLink(txt)) return capture(txt);
-    toast('Não achei um link copiado. Copie um link e tente de novo, ou cole no campo.');
-  } catch { toast('Cole o link no campo com ' + pasteKey + '.'); }
-  document.getElementById('nm-raw')?.focus();
-  return false;
+  let txt = '';
+  try { txt = await navigator.clipboard.readText(); } catch { return false; }
+  // O iPhone às vezes entrega o texto com caracteres invisíveis ou o link no meio de uma frase.
+  txt = cleanPasted(txt);
+  const url = linkIn(txt);
+  if (!url) { toast(txt ? 'O que você copiou não tem um link.' : 'Não chegou nada da área de transferência. Cole no campo.'); return false; }
+  return capture(txt.includes(url) ? txt : url + ' ' + txt);
 }
+/** Abre o menu Novo com o campo de colar em foco, para colar à mão pelo menu do sistema. */
+export function openPasteField() {
+  set({ newMenu: true, newField: true });
+  setTimeout(() => document.getElementById('nm-raw')?.focus(), 60);
+}
+/** Botão Colar link fora do menu (primeiro acesso, tag vazia). */
+export function pasteOrField() { void pasteFromClipboard().then(ok => { if (!ok) openPasteField(); }); }
 
 /* ===== Link copiado ===== */
 let clipDismissed: string | null = null, clipBusy = false;
@@ -849,7 +856,7 @@ export function createNote(withList: boolean) {
   const n = newNote(uid(), currentDest(), withList);
   n.pastaManual = true;
   n.tituloAuto = withList ? 'Lista' : 'Nota';
-  set({ newMenu: false });
+  set({ newMenu: false, newField: false });
   void save('links', n);
   set({ modal: { kind: 'view', id: n.id, fresh: withList ? 'list' : 'note' } });
 }

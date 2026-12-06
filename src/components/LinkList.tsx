@@ -1,6 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { get, useStore } from '../store';
-import { deleteLink, openLink, pasteFromClipboard, setArchived, setSwipe, toggleSel } from '../actions';
+import { deleteLink, openLink, pasteOrField, setArchived, setSwipe, toggleSel } from '../actions';
 import { PASTE_KEY } from './Header';
 import type { Folder, Link } from '../types';
 import { filterCount, isArch, viewTitle } from '../lib/filters';
@@ -104,7 +104,7 @@ function FirstRun() {
     <div className="first">
       <h2>Cole um link para começar</h2>
       <p>Qualquer site, post ou vídeo. A IA lê, resume e organiza em tags para você.</p>
-      <button type="button" className="btn primary first-cta" onClick={() => void pasteFromClipboard(PASTE_KEY)}><IcoPaste />Colar link</button>
+      <button type="button" className="btn primary first-cta" onClick={pasteOrField}><IcoPaste />Colar link</button>
       <p className="first-k">ou aperte <kbd>{PASTE_KEY}</kbd> em qualquer lugar desta tela</p>
       <p className="first-k">ou comece por uma <button type="button" className="lv-tagbtn" onClick={() => createNote(false)}>nota</button> ou <button type="button" className="lv-tagbtn" onClick={() => createNote(true)}>lista</button></p>
     </div>
@@ -126,7 +126,7 @@ function Empty({ base }: { base: number }) {
       {view !== 'archived' && !filtered && (
         <>
           <span className="empty-acts">
-            <button className="btn primary" onClick={() => void pasteFromClipboard(PASTE_KEY)}><IcoPaste />Colar link</button>
+            <button className="btn primary" onClick={pasteOrField}><IcoPaste />Colar link</button>
             <button className="btn outline" onClick={() => createNote(false)}>Nota</button>
             <button className="btn outline" onClick={() => createNote(true)}>Lista</button>
           </span>
