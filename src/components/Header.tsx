@@ -265,7 +265,7 @@ function NewButton() {
       </button>
       <button type="button" className="pf-row" onClick={() => createNote(false)}><IcoNote /><span className="pf-t"><b>Nota</b><span>Texto livre</span></span></button>
       <button type="button" className="pf-row" onClick={() => createNote(true)}><IcoChecklist /><span className="pf-t"><b>Lista</b><span>Coisas a comprar ou a fazer</span></span></button>
-      <button type="button" className="pf-row" onClick={() => { close(); openModal({ kind: 'new', then: { type: 'stay' } }); }}><IcoTag /><span className="pf-t"><b>Tag</b><span>Para juntar links e notas de um assunto</span></span></button>
+      <button type="button" className="pf-row" onClick={() => { close(); openModal({ kind: 'new', then: { type: 'stay' }, fresh: true }); }}><IcoTag /><span className="pf-t"><b>Tag</b><span>Para juntar links e notas de um assunto</span></span></button>
     </div>
   );
   return (

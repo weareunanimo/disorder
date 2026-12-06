@@ -16,7 +16,7 @@ export type ModalState =
   | { kind: 'link'; id: string }
   | { kind: 'view'; id: string; fresh?: 'note' | 'list' }
   | { kind: 'add' }
-  | { kind: 'new'; then?: Then }
+  | { kind: 'new'; then?: Then; fresh?: boolean }
   | { kind: 'edit'; id: string }
   | { kind: 'confirm'; id: string }
   | { kind: 'archive-folder'; id: string }

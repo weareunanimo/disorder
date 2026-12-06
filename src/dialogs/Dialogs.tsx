@@ -1,7 +1,9 @@
 import { byName } from '../lib/folders';
-import { useState } from 'react';
-import { get, set, useStore, type ModalState } from '../store';
-import { archiveFolder, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
+import { useEffect, useRef, useState } from 'react';
+import { get, set, useStore, type ModalState, type Then } from '../store';
+import { useKeyboardInset } from '../hooks/useKeyboard';
+import { IcoBack } from '../components/icons';
+import { archiveFolder, backToNew, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
 import type { Link } from '../types';
 import { isArch } from '../lib/filters';
 import { PLAT, autoTitle, fmtDate, fmtDuration, shortUrl } from '../lib/platforms';
@@ -91,6 +93,36 @@ function FolderDialog({ m }: { m: Extract<ModalState, { kind: 'new' | 'edit' }> 
         </div>
       </form>
     </Modal>
+  );
+}
+
+/** Nova tag pelo menu Novo: tela cheia como Novo link, Nota e Lista, com Voltar e Salvar no topo. */
+function NewTagScreen({ then }: { then?: Then }) {
+  const [nome, setNome] = useState(''), [err, setErr] = useState('');
+  const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
+  useKeyboardInset(root);
+  useEffect(() => {
+    document.body.classList.add('locked');
+    input.current?.focus({ preventScroll: true });
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); backToNew(); } };
+    document.addEventListener('keydown', esc, true);
+    return () => { document.body.classList.remove('locked'); document.removeEventListener('keydown', esc, true); };
+  }, []);
+  const submit = () => { const r = submitFolder(nome, null, then); if (!r.ok) { setErr(r.error); input.current?.focus(); } };
+  return (
+    <div className="overlay lv-ov" onMouseDown={e => { if (e.target === e.currentTarget) closeModal(); }}>
+      <form ref={root as unknown as React.RefObject<HTMLFormElement>} className="lv note add" role="dialog" aria-modal="true" aria-labelledby="nt-h" noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
+        <div className="lv-top">
+          <button type="button" className="lv-x" aria-label="Voltar para o menu Novo" title="Voltar" onClick={backToNew}><IcoBack /></button>
+          <button type="submit" className="btn primary sm lv-done" disabled={!nome.trim()}>Salvar</button>
+        </div>
+        <div className="lv-info">
+          <h2 id="nt-h" className="add-h">Nova tag</h2>
+          <label className="f">Nome<span className="inw"><input ref={input} type="text" id="folder-nome" maxLength={40} autoComplete="off" enterKeyHint="done" placeholder="Por exemplo, Receitas" value={nome} aria-invalid={!!err || undefined} onChange={e => { setNome(e.target.value); setErr(''); }} /></span></label>
+          <p className={'add-hint' + (err ? ' err' : '')} role={err ? 'alert' : undefined}>{err || 'Para juntar links e notas de um assunto.'}</p>
+        </div>
+      </form>
+    </div>
   );
 }
 
@@ -189,5 +221,6 @@ export function ModalHost() {
   if (m.kind === 'confirm') return <ConfirmFolder id={m.id} />;
   if (m.kind === 'archive-folder') return <ArchiveFolder id={m.id} />;
   if (m.kind === 'guide') return <Guide part={m.part} />;
+  if (m.kind === 'new' && m.fresh) return <NewTagScreen then={m.then} />;
   return <FolderDialog key={m.kind} m={m} />;
 }
