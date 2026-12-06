@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { get, set, useStore, type Theme } from '../store';
-import { createNote, openModal, openGuide, cancelBuild, containsLink, capture, confirmCapture, go, skipBuild, looksLikeLink, pasteFromClipboard, openPasteField, setAi, setProfileOpen, setTheme, signOut } from '../actions';
+import { createNote, openModal, openGuide, cancelBuild, capture, confirmCapture, go, skipBuild, looksLikeLink, openAddLink, setAi, setProfileOpen, setTheme, signOut } from '../actions';
 import { useCounts } from '../hooks/useVisible';
 import { isTouch, useMedia } from '../hooks/useMedia';
 import { useKeyboardInset } from '../hooks/useKeyboard';
@@ -32,7 +32,7 @@ function Step({ state, text }: { state: StepState; text: string }) {
  * o título vem preenchido (ou em branco, se a página não deixou ler) e a tag sugerida vem marcada
  * (ou nenhuma, se a IA não achou tema). Só fecha com título e pelo menos uma tag.
  */
-function Building() {
+export function Building({ inline = false }: { inline?: boolean }) {
   const id = useStore(s => s.building);
   const l = useStore(s => s.links.find(x => x.id === s.building));
   const reading = useStore(s => !!s.building && s.loading.includes(s.building));
@@ -55,7 +55,7 @@ function Building() {
   const [nova, setNova] = useState(''), [filled, setFilled] = useState(''), [tried, setTried] = useState(false);
   const titleRef = useRef<HTMLTextAreaElement>(null), panel = useRef<HTMLDivElement>(null);
   // No celular vira folha na base, acima do teclado, com Cancelar e Salvar sempre à vista.
-  const sheet = useMedia('(max-width: 640px)') && !!l;
+  const sheet = useMedia('(max-width: 640px)') && !!l && !inline;
   useKeyboardInset(panel, sheet);
   useEffect(() => {
     if (!sheet) return;
@@ -110,9 +110,9 @@ function Building() {
   ].filter(Boolean).join(', ');
   const order = byName(live);
   const box = (
-    <div className={'building' + (sheet ? ' sheet' : '')} ref={panel} role={sheet ? 'dialog' : 'region'} aria-modal={sheet || undefined} aria-label="Novo link">
+    <div className={'building' + (sheet ? ' sheet' : '') + (inline ? ' inline' : '')} ref={panel} role={sheet ? 'dialog' : 'region'} aria-modal={sheet || undefined} aria-label="Novo link">
       <div className="bd-h"><b>{done ? 'Confira e salve' : 'Montando o cartão'}{queued > 1 ? ' (1 de ' + queued + ')' : ''}</b>
-        <button type="button" className="bd-x" aria-label="Cancelar e descartar o link" title="Cancelar" onClick={cancelBuild}><IcoX /></button></div>
+        {!inline && <button type="button" className="bd-x" aria-label="Cancelar e descartar o link" title="Cancelar" onClick={cancelBuild}><IcoX /></button>}</div>
       {!done && (
         <ol className="steps" aria-live="polite">
           <Step state={reading ? 'run' : read ? 'done' : 'skip'} text={reading ? 'Lendo a página' : read ? (l.notaColada && !l.thumb ? 'Título tirado do texto que veio com o link' : 'Título e imagem lidos') : loja ? loja.name + ' não deixa ler a página' + (loja.title ? ', o nome veio do endereço' : '. Escreva o nome do produto') : 'A página não deixou ler, preencha você'} />
@@ -237,11 +237,9 @@ function OmniBar() {
 function NewButton() {
   const open = useStore(s => s.newMenu), clip = useStore(s => s.clip);
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
-  const field = useStore(s => s.newField);
-  const [raw, setRaw] = useState('');
   const sheet = open && isTouch();
   useKeyboardInset(pop, sheet);
-  const close = (focus = false) => { set({ newMenu: false, newField: false }); setRaw(''); if (focus) btn.current?.focus(); };
+  const close = (focus = false) => { set({ newMenu: false }); if (focus) btn.current?.focus(); };
   // Atalho N abre o menu, fora de campos de texto.
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -260,21 +258,11 @@ function NewButton() {
     document.addEventListener('keydown', esc);
     return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc); };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const save = (txt: string) => { if (capture(txt)) close(); };
-  // Colar link: lê o que foi copiado. Se o navegador não deixar ou não vier um link, abre o campo para colar à mão.
-  const paste = () => { void pasteFromClipboard().then(ok => { if (ok) close(); else openPasteField(); }); };
   const body = (
     <div ref={pop} className={'prof newm' + (sheet ? ' sheet' : '')} role="dialog" aria-label="Novo">
-      <button type="button" className={'pf-row' + (clip ? ' nm-clip' : '')} onClick={paste}>
-        <IcoPaste /><span className="pf-t"><b>Colar link</b><span>{clip ? shortUrl(clip.url) : 'O link que você copiou'}</span></span>
+      <button type="button" className={'pf-row' + (clip ? ' nm-clip' : '')} onClick={openAddLink}>
+        <IcoPaste /><span className="pf-t"><b>Colar link</b><span>{clip ? shortUrl(clip.url) : 'Qualquer site, post ou vídeo'}</span></span>
       </button>
-      {field && (
-        <form className="bd-add nm-link" onSubmit={e => { e.preventDefault(); if (raw.trim()) save(raw); }}>
-          <span className="inw"><input id="nm-raw" type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} value={raw} placeholder="Toque e segure para colar" aria-label="Link para salvar"
-            onChange={e => setRaw(e.target.value)} onPaste={e => { const t = e.clipboardData.getData('text'); if (containsLink(t)) { e.preventDefault(); save(t); } }} /></span>
-          <button type="submit" className="btn primary sm" disabled={!raw.trim()}>Salvar</button>
-        </form>
-      )}
       <button type="button" className="pf-row" onClick={() => createNote(false)}><IcoNote /><span className="pf-t"><b>Nota</b><span>Texto livre</span></span></button>
       <button type="button" className="pf-row" onClick={() => createNote(true)}><IcoChecklist /><span className="pf-t"><b>Lista</b><span>Coisas a comprar ou a fazer</span></span></button>
       <button type="button" className="pf-row" onClick={() => { close(); openModal({ kind: 'new', then: { type: 'stay' } }); }}><IcoTag /><span className="pf-t"><b>Tag</b><span>Para juntar links e notas de um assunto</span></span></button>
@@ -406,6 +394,7 @@ function useCollapse() {
 
 /** Cabeçalho: Tudo | Tags, a busca no meio e, à direita, Novo, app e perfil. */
 export function Header() {
+  const addOpen = useStore(s => s.modal?.kind === 'add');
   const min = useCollapse();
   const scrolled = useScrolled();
   return (
@@ -415,7 +404,7 @@ export function Header() {
         <div className="hdr-mid"><OmniBar /></div>
         <div className="hdr-r"><NewButton /><AppButton /><Profile /></div>
       </div>
-      <Building />
+      {!addOpen && <Building />}
     </header>
   );
 }

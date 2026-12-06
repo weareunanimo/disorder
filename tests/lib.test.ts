@@ -294,9 +294,4 @@ describe('link sem https', () => {
     expect(linkIn('olha www.instagram.com/p/abc/')).toBe('https://www.instagram.com/p/abc/');
     expect(linkIn('só texto')).toBeNull();
   });
-  it('limpa o texto colado do iPhone antes de achar o link', async () => {
-    const { linkIn, cleanPasted } = await import('../src/lib/setup');
-    expect(linkIn(cleanPasted('\u200bhttps://youtu.be/abc\u200e'))).toBe('https://youtu.be/abc');
-    expect(cleanPasted('\u00a0 oi\ufeff ')).toBe('oi');
-  });
 });

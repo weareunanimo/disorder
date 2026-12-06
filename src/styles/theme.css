@@ -1525,7 +1525,8 @@ kbd { display: inline-block; padding: 1px 6px; border: 1.5px solid var(--ink); b
   .lv.r1x1 .lv-side { height: min(78vh, 680px); }
 }
 @media (max-width: 1024px) {
-  .lv { bottom: var(--kb, 0px); }
+  /* O iPhone sobe a tela ao abrir o teclado: a janela acompanha, senão o topo (e o Voltar) fica escondido. */
+  .lv { top: var(--vvt, 0px); bottom: var(--kb, 0px); }
   .lv:not(.note) .lv-media { position: sticky; top: 0; z-index: 2; }
   .lv.r9x16 .lv-media { height: min(45dvh, calc(100vw * 16 / 9)); }
   .lv.r1x1 .lv-media { max-height: 45dvh; }
@@ -1587,3 +1588,16 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 /* Entrar com um link esperando (veio do atalho ou do Compartilhar) */
 .login-share { margin: 0; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: 14px; line-height: 1.4; }
 .login-share span { display: block; margin-top: 4px; font: 500 12px/1.3 var(--f-mono); overflow-wrap: anywhere; }
+
+/* Novo link em tela cheia: campo de colar e, abaixo, os passos e o Confira e salve */
+.lv.add .lv-info { padding-top: 64px; }
+.add-h { margin: 0; font: 900 28px/1 var(--f-display); text-transform: uppercase; letter-spacing: -0.02em; }
+.add-f { display: flex; gap: 8px; align-items: stretch; }
+.add-f .inw { flex: 1 1 auto; }
+.add-f input { width: 100%; min-height: 48px; font: 500 16px/1.4 var(--f-body); }
+.add-hint { margin: -4px 0 0; font: 400 13px/1.4 var(--f-body); color: var(--muted-fg); }
+.building.inline { position: static; translate: none; width: auto; max-width: none; max-height: none; overflow: visible; margin: 4px 0 0; box-shadow: 3px 3px 0 var(--sh); }
+.building.inline .bd-btns { position: sticky; bottom: 0; background: var(--surface); padding-top: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+.lv-done { height: 40px; }
+@media (pointer: coarse) { .lv-done { height: 44px; } }
+.add-hint.err { color: var(--danger); }

@@ -15,6 +15,7 @@ export type Then =
 export type ModalState =
   | { kind: 'link'; id: string }
   | { kind: 'view'; id: string; fresh?: 'note' | 'list' }
+  | { kind: 'add' }
   | { kind: 'new'; then?: Then }
   | { kind: 'edit'; id: string }
   | { kind: 'confirm'; id: string }
@@ -90,8 +91,6 @@ export interface State extends FilterState {
   profileOpen: boolean;
   /** Menu do botão Novo aberto. */
   newMenu: boolean;
-  /** Menu Novo aberto com o campo de colar à mostra (a leitura automática não deu). */
-  newField: boolean;
   /** Ordem da lista: data, nome ou origem. */
   sort: Sort;
 }
@@ -141,7 +140,6 @@ export const useStore = create<State>(() => ({
   buildQueue: [],
   profileOpen: false,
   newMenu: false,
-  newField: false,
   sort: isSort(read('disorder.sort')) ? (read('disorder.sort') as Sort) : 'new',
   theme: (['light', 'dark', 'system'] as Theme[]).includes(read('disorder.theme') as Theme) ? (read('disorder.theme') as Theme) : 'light',
 

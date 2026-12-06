@@ -29,9 +29,6 @@ export function saveSetup(s: Setup) {
 }
 export const setupDone = (s: Setup) => (s.app ? 1 : 0) + (s.share ? 1 : 0);
 
-/** Tira caracteres invisíveis que o iPhone às vezes põe no texto copiado. */
-export const cleanPasted = (t: string) => (t || '').replace(/[\u200b-\u200f\u2028-\u202f\u2060-\u206f\ufeff]/g, '').replace(/\u00a0/g, ' ').trim();
-
 /** Pega o primeiro link de um texto recebido (compartilhar do Android, atalho do iPhone). */
 export function linkIn(...parts: (string | null | undefined)[]): string | null {
   const t = parts.filter(Boolean).join(' ');

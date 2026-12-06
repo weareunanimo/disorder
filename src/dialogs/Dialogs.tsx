@@ -12,6 +12,7 @@ import { Modal } from './Modal';
 import { PasswordField } from '../components/Login';
 import { setPassword } from '../data/supabase';
 import { Guide } from './Guide';
+import { AddLink } from './AddLink';
 import { LinkView } from './LinkView';
 import { TagPicker } from '../components/TagPicker';
 import { tagsOf, hasTag } from '../lib/tags';
@@ -180,6 +181,7 @@ export function ModalHost() {
   const link = useStore(s => (m?.kind === 'link' ? s.links.find(x => x.id === m.id) : undefined));
   if (!m) return null;
   if (m.kind === 'link') return link ? <LinkDialog key={m.id} link={link} /> : null;
+  if (m.kind === 'add') return <AddLink />;
   if (m.kind === 'view') return <LinkView key={m.id} id={m.id} fresh={m.fresh} />;
   if (m.kind === 'purge') return <Purge ids={m.ids} />;
   if (m.kind === 'delete') return <ConfirmDelete ids={m.ids} then={m.then} back={m.back} />;
