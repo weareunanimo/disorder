@@ -198,7 +198,12 @@ export function setArchived(items: Link[], on: boolean) {
   void saveMany('links', items.map(l => ({ ...l, arquivadoEm: on ? now : null })));
   clearSel();
   const n = items.length;
-  toast(on ? plural(n, 'Link arquivado.', 'links arquivados.') : plural(n, 'Link restaurado.', 'links restaurados.'), 'Desfazer', () => undoPatch(prev));
+  // Nomeia o que mudou de lugar: "Nota arquivada, está em Arquivados." Restaurar diz para onde voltou.
+  const what = n === 1 ? (isNote(items[0]) ? 'Nota' : 'Link') : n + ' itens';
+  const msg = on
+    ? what + (n === 1 ? (isNote(items[0]) ? ' arquivada' : ' arquivado') : ' arquivados') + '. Fica em Arquivados.'
+    : what + (n === 1 ? (isNote(items[0]) ? ' restaurada' : ' restaurado') : ' restaurados') + '. Voltou para o Tudo.';
+  toast(msg, 'Desfazer', () => undoPatch(prev));
 }
 export const archiveSelected = (on: boolean) => setArchived(selItems(), on);
 
