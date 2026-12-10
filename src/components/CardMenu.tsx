@@ -17,15 +17,17 @@ function copy(url: string) {
     .catch(() => toast('Não consegui copiar. Abra o link e copie pelo endereço.'));
 }
 
-interface Props { link: Link; titulo: string; arq: boolean; hideTrigger?: boolean; anchor?: RefObject<HTMLElement | null> }
+interface Props { link: Link; titulo: string; arq: boolean; hideTrigger?: boolean; anchor?: RefObject<HTMLElement | null>; menuKey?: string }
 
 /**
  * Menu de ações do cartão. No mouse abre solto, junto ao botão de três pontos.
  * Em tela de toque abre como folha presa na base da tela, com alvos de 48px.
  * Tem duas telas: as ações e a lista de tags, para marcar e desmarcar com um toque.
  */
-export function CardMenu({ link: l, titulo, arq, hideTrigger, anchor }: Props) {
-  const open = useStore(s => s.cardMenu === l.id), startTags = useStore(s => s.cardMenuTags);
+export function CardMenu({ link: l, titulo, arq, hideTrigger, anchor, menuKey }: Props) {
+  // O mesmo item pode estar na faixa Para agora e na grade: a chave diz qual dos dois menus abre.
+  const key = menuKey || l.id;
+  const open = useStore(s => s.cardMenu === key), startTags = useStore(s => s.cardMenuTags);
   const folders = byName(useSortedFolders());
   const btn = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; right: number; up: boolean } | null>(null);
@@ -52,12 +54,12 @@ export function CardMenu({ link: l, titulo, arq, hideTrigger, anchor }: Props) {
   useEffect(() => {
     if (!open) return;
     const close = () => setCardMenu(null);
-    const out = (e: Event) => { const t = e.target as HTMLElement; if (!t.closest?.('.cmenu') && !t.closest?.('[data-cmenu="' + l.id + '"]')) close(); };
+    const out = (e: Event) => { const t = e.target as HTMLElement; if (!t.closest?.('.cmenu') && !t.closest?.('[data-cmenu="' + key + '"]')) close(); };
     document.addEventListener('pointerdown', out, true);
     window.addEventListener('resize', close);
     if (!sheet) window.addEventListener('scroll', close, true);
     return () => { document.removeEventListener('pointerdown', out, true); window.removeEventListener('resize', close); window.removeEventListener('scroll', close, true); };
-  }, [open, l.id, sheet]);
+  }, [open, key, sheet]);
 
   const run = (fn: () => void) => () => { setCardMenu(null); fn(); };
   const onKeyDown = (e: KeyboardEvent) => {
@@ -101,8 +103,8 @@ export function CardMenu({ link: l, titulo, arq, hideTrigger, anchor }: Props) {
 
   return (
     <>
-      <button ref={btn} type="button" className={'btn outline sm icon' + (hideTrigger ? ' cm-hidden' : '')} data-cmenu={l.id} aria-haspopup="menu" aria-expanded={open}
-        aria-label="Mais ações" title="Mais ações" tabIndex={hideTrigger ? -1 : undefined} onClick={() => setCardMenu(open ? null : l.id)}><IcoMore /></button>
+      <button ref={btn} type="button" className={'btn outline sm icon' + (hideTrigger ? ' cm-hidden' : '')} data-cmenu={key} aria-haspopup="menu" aria-expanded={open}
+        aria-label="Mais ações" title="Mais ações" tabIndex={hideTrigger ? -1 : undefined} onClick={() => setCardMenu(open ? null : key)}><IcoMore /></button>
       {open && createPortal(
         <>
           {sheet && <div className="cmenu-bd" aria-hidden="true" />}
