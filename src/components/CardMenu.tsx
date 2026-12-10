@@ -94,7 +94,7 @@ export function CardMenu({ link: l, titulo, arq, hideTrigger, anchor }: Props) {
       <button type="button" role="menuitem" onClick={() => setTags(true)}><IcoTag />Tags{mine.length ? <span className="cm-n">{mine.length}</span> : null}</button>
       <button type="button" role="menuitem" onClick={run(() => (l.url ? openModal({ kind: 'link', id: l.id }) : openLink(l.id)))}><IcoEdit />Editar</button>
       {sheet && <button type="button" role="menuitem" onClick={run(() => toggleSel(l.id, false))}><IcoCheck />Selecionar</button>}
-      <button type="button" role="menuitem" onClick={run(() => setArchived([l], arq))}>{arq ? <IcoRestore /> : <IcoArchive />}{arq ? 'Restaurar' : 'Arquivar'}</button>
+      <button type="button" role="menuitem" onClick={run(() => setArchived([l], !arq))}>{arq ? <IcoRestore /> : <IcoArchive />}{arq ? 'Restaurar' : 'Arquivar'}</button>
       <button type="button" role="menuitem" className="danger" onClick={run(() => openModal({ kind: 'delete', ids: [l.id] }))}><IcoTrash />Excluir</button>
     </>
   );
