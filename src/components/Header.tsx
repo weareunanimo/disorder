@@ -364,7 +364,8 @@ function Profile() {
 }
 
 /** Aba Tudo | Tags. Dentro de uma tag, "Tags" segue marcada. */
-function Tabs() {
+/** Tudo | Tags. Mora na barra de contexto, logo acima da lista, no lugar da contagem. */
+export function Tabs() {
   const view = useStore(s => s.view);
   const onTags = view !== 'all' && view !== 'archived' && view !== 'settings';
   return (
@@ -400,7 +401,6 @@ export function Header() {
   return (
     <header className={'hdr' + (min ? ' min' : '') + (scrolled ? ' scrolled' : '')}>
       <div className="hdr-in">
-        <Tabs />
         <div className="hdr-mid"><OmniBar /></div>
         <div className="hdr-r"><NewButton /><AppButton /><Profile /></div>
       </div>
