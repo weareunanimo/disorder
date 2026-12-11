@@ -4,6 +4,7 @@ import { linkIn } from './lib/setup';
 import { localBackend, type Snapshot } from './data/backend';
 import { normLink } from './lib/tags';
 import { connect, getClient, onSignedIn, supabaseBackend, takeRecovery, whenRecovery } from './data/supabase';
+import { watchUpdates } from './lib/update';
 
 const SHARE = 'disorder.share';
 
@@ -48,6 +49,7 @@ export async function boot() {
   window.addEventListener('hashchange', () => { takeShare(); if (get().loaded && !applyShare()) missNotice(); });
   window.addEventListener('beforeinstallprompt', holdInstall);
   window.addEventListener('appinstalled', () => markSetup('app'));
+  watchUpdates();
   if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => { /* instalação é opcional */ });
 
   let first = true;
