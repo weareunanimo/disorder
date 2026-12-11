@@ -1619,3 +1619,13 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 .brand.reloading b { animation: brand-pulse .6s ease-in-out infinite alternate; }
 @keyframes brand-pulse { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .brand.reloading b { animation: none; } }
+
+/* Tudo | Tags saiu do cabeçalho e foi para a barra de contexto, no lugar da contagem.
+   No celular o cabeçalho vira uma linha só: busca e, à direita, Novo, app e perfil. Sem linha para esconder ao rolar. */
+@media (max-width: 640px) {
+  .hdr-in { grid-template-areas: "omni av"; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .hdr.min { transform: none; }
+}
+.omni input::placeholder { text-overflow: ellipsis; }
+.subbar .tabs { flex: none; }
+@media (min-width: 641px) { .hdr-in .hdr-mid { grid-column: 2; } .hdr-in .hdr-r { grid-column: 3; } }

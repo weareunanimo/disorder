@@ -1,3 +1,4 @@
+import { Tabs } from './Header';
 import { useWide } from '../hooks/useMedia';
 import { useEffect, useMemo, useState } from 'react';
 import { set, useStore } from '../store';
@@ -164,14 +165,15 @@ export function SubBar({ count }: { count: number }) {
   const inside = !!folder || view === 'none';
   const back = inside ? 'tags' : 'all';
   const showBack = inside || view === 'archived' || view === 'settings';
-  if (!hasLinks && view !== 'settings') return <h1 className="sr" id="view-title">{viewTitle(view, folders)}</h1>;
+  if (!hasLinks && !folders.length && view !== 'settings') return <h1 className="sr" id="view-title">{viewTitle(view, folders)}</h1>;
   return (
     <div className="subbar">
       <div className="sb-l">
         {showBack && <button type="button" className="sb-back" onClick={() => go(back)}><IcoBack />{back === 'tags' ? 'Tags' : 'Tudo'}</button>}
-        <h1 id="view-title" className={showBack || grid ? '' : 'sr'}>{searching ? 'Busca' : viewTitle(view, folders)}</h1>
+        {!showBack && <Tabs />}
+        <h1 id="view-title" className={showBack ? '' : 'sr'}>{searching ? 'Busca' : viewTitle(view, folders)}</h1>
         {folder && <button type="button" className="sb-edit" aria-label={'Editar tag ' + folder.nome} title="Editar tag" onClick={() => openModal({ kind: 'edit', id: folder.id })}><IcoEdit /></button>}
-        {view !== 'settings' && <span className="sb-n">{grid ? plural(folders.length, '1 tag', 'tags') : (hits && searching ? plural(hits, '1 tag', 'tags') + ', ' : '') + items + (n ? ' com filtro' : '')}</span>}
+        {view !== 'settings' && (showBack || searching) && <span className="sb-n">{grid ? plural(folders.length, '1 tag', 'tags') : (hits && searching ? plural(hits, '1 tag', 'tags') + ', ' : '') + items + (n ? ' com filtro' : '')}</span>}
       </div>
       {view !== 'settings' && !grid && (
         <div className="sb-r">
