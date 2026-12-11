@@ -1,19 +1,24 @@
 import { useEffect, type RefObject } from 'react';
+import { flushItems } from '../actions';
 
 const MAX = 0.36;            // quanto a faixa pode crescer, em múltiplos do corpo do logo (--fs)
 const SKIP = '.overlay, .modal, .menu, .bar, .toast, .cmenu, .prof, .omni-pop';
 /** "No topo" com folga: no iPhone o scroll às vezes para em 0,5px ou 1px, e aí o puxar não começava. */
 const atTop = () => window.scrollY <= 2;
+/** Quanto o dedo precisa descer para valer como "atualizar". Menos que isso, só mostra o logo e volta. */
+const ARM_PX = 120;
 
 /**
  * Puxar a página para baixo, já no topo, abre a faixa da marca e mostra o resto do logo.
  * Ao soltar (ou parar de rolar), ela volta para a posição inicial. Funciona com toque e com roda ou trackpad.
+ * No toque, puxar bastante arma o recarregar, como nos sites: o logo fica laranja e, ao soltar, o app recarrega.
  */
 export function usePullReveal(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let startY: number | null = null, acc = 0, idle = 0;
+    let startY: number | null = null, acc = 0, idle = 0, armed = false;
+    const arm = (on: boolean) => { if (armed !== on) { armed = on; el.classList.toggle('armed', on); } };
 
     const max = () => (el.clientWidth / 7.185) * MAX;
     let cur = 0, raf = 0;
@@ -26,7 +31,7 @@ export function usePullReveal(ref: RefObject<HTMLElement | null>) {
     // Volta animada quadro a quadro, em vez de transição CSS: no iPhone (Safari e Chrome, ambos WebKit)
     // a transição de uma variável dentro de calc() às vezes não roda e a faixa voltava seca.
     const release = () => {
-      acc = 0; startY = null;
+      acc = 0; startY = null; arm(false);
       window.clearTimeout(idle);
       if (!cur) return;
       cancelAnimationFrame(raf);
@@ -47,7 +52,11 @@ export function usePullReveal(ref: RefObject<HTMLElement | null>) {
     const onTouchMove = (e: TouchEvent) => {
       if (startY === null) return;
       const dy = e.touches[0].clientY - startY;
-      if (dy > 0 && atTop()) show(dy); else if (dy <= 0) release();
+      if (dy > 0 && atTop()) { show(dy); arm(dy >= ARM_PX); } else if (dy <= 0) release();
+    };
+    const onTouchEnd = () => {
+      if (armed) { el.classList.add('reloading'); flushItems(); setTimeout(() => location.reload(), 120); return; }
+      release();
     };
     const onWheel = (e: WheelEvent) => {
       if (blocked(e.target)) return;
@@ -61,13 +70,13 @@ export function usePullReveal(ref: RefObject<HTMLElement | null>) {
 
     window.addEventListener('touchstart', onTouchStart, { passive: true });
     window.addEventListener('touchmove', onTouchMove, { passive: true });
-    window.addEventListener('touchend', release);
+    window.addEventListener('touchend', onTouchEnd);
     window.addEventListener('touchcancel', release);
     window.addEventListener('wheel', onWheel, { passive: true });
     return () => {
       window.removeEventListener('touchstart', onTouchStart);
       window.removeEventListener('touchmove', onTouchMove);
-      window.removeEventListener('touchend', release);
+      window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', release);
       window.removeEventListener('wheel', onWheel);
       window.clearTimeout(idle); cancelAnimationFrame(raf);

@@ -1612,3 +1612,10 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 @media (min-width: 901px) { .gcard .g-badge { font-size: 10px; padding: 0 6px; } }
 .gcard.fb .g-badge { background: rgb(18 18 18 / .08); color: rgb(18 18 18 / .72); }
 .gcard.fb-note .g-badge { background: color-mix(in srgb, var(--fg) 8%, transparent); color: color-mix(in srgb, var(--fg) 72%, transparent); }
+
+/* Puxar para atualizar: armado, o logo fica laranja. Ao soltar, pulsa enquanto recarrega. */
+.brand b { transition: color .12s; }
+.brand.armed b, .brand.reloading b { color: var(--primary); }
+.brand.reloading b { animation: brand-pulse .6s ease-in-out infinite alternate; }
+@keyframes brand-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .brand.reloading b { animation: none; } }
