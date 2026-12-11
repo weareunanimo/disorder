@@ -1601,3 +1601,14 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 .lv-done { height: 40px; }
 @media (pointer: coarse) { .lv-done { height: 44px; } }
 .add-hint.err { color: var(--danger); }
+
+/* Pesos do cartão: o título manda, a origem é um detalhe. Título maior e com 3 linhas; selo de origem sem borda,
+   escuro translúcido sobre imagem e quase invisível nas capas sem imagem. */
+.list.gallery { --g-t: 13px; }
+@media (min-width: 641px) { .list.gallery { --g-t: 14.5px; } }
+@media (min-width: 901px) { .list.gallery { --g-t: 17px; } }
+.gcard .g-ttl { line-height: 1.18; -webkit-line-clamp: 3; }
+.gcard .g-badge { height: calc(var(--g-b) - 2px); border: 0; padding: 0 5px; background: rgb(10 10 10 / .5); color: #FFFDF7; font-weight: 500; font-size: 9px; letter-spacing: .04em; }
+@media (min-width: 901px) { .gcard .g-badge { font-size: 10px; padding: 0 6px; } }
+.gcard.fb .g-badge { background: rgb(18 18 18 / .08); color: rgb(18 18 18 / .72); }
+.gcard.fb-note .g-badge { background: color-mix(in srgb, var(--fg) 8%, transparent); color: color-mix(in srgb, var(--fg) 72%, transparent); }
