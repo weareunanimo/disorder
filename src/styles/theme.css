@@ -1601,36 +1601,3 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 .lv-done { height: 40px; }
 @media (pointer: coarse) { .lv-done { height: 44px; } }
 .add-hint.err { color: var(--danger); }
-
-/* Faixa Para agora: no topo do Tudo, cartões maiores que deslizam para o lado. É atalho, a grade continua igual. */
-.shelf { margin: 14px 0 4px; --g-r: 8px; --g-pad: 10px; --g-t: 15px; --g-b: 22px; }
-.sh-head { display: flex; align-items: center; gap: 10px; min-height: 44px; }
-.sh-head h2 { margin: 0; font: 900 18px/1 var(--f-display); text-transform: uppercase; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
-.sh-c { font: 700 12px/1 var(--f-mono); padding: 3px 6px; border: 2px solid var(--ink); border-radius: 999px; background: var(--accent); color: var(--on-accent); }
-.sh-meta { font: 500 13px/1.3 var(--f-body); color: var(--muted-fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sh-tog { margin-left: auto; gap: 4px; }
-.sh-chev { display: inline-grid; transition: rotate .15s; rotate: 180deg; }
-.shelf.closed .sh-chev { rotate: 0deg; }
-.sh-chev svg { width: 14px; height: 14px; }
-.sh-row { display: grid; grid-auto-flow: column; grid-auto-columns: 44vw; gap: 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 0; padding: 4px 4px 10px 0; margin-top: 6px; scrollbar-width: thin; }
-@media (min-width: 641px) { .sh-row { grid-auto-columns: 240px; gap: 14px; } }
-@media (min-width: 1200px) { .sh-row { grid-auto-columns: 260px; } }
-.sh-card { scroll-snap-align: start; display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--ink); border-radius: var(--g-r); background: var(--surface); box-shadow: 3px 3px 0 var(--sh); overflow: hidden; }
-.sh-card .gcard.big { border: 0; border-radius: 0; aspect-ratio: 4 / 5; flex: none; }
-.sh-todo { border-top: 2px solid var(--ink); padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
-.sh-todo ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.sh-ck { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0; border: 0; background: none; color: var(--fg); text-align: left; font: 500 14px/1.25 var(--f-body); cursor: pointer; }
-@media (pointer: coarse) { .sh-ck { min-height: 44px; } }
-.sh-ck .peek-box { width: 18px; height: 18px; }
-.sh-ck:hover .peek-box { background: var(--accent); color: var(--on-accent); }
-.sh-ck:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; border-radius: 4px; }
-.sh-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sh-n { font: 500 12px/1.3 var(--f-body); color: var(--muted-fg); }
-.sh-head { flex-wrap: wrap; row-gap: 0; }
-.sh-head h2 { white-space: nowrap; }
-@media (max-width: 640px) { .sh-meta { order: 3; flex-basis: 100%; margin-top: -6px; } }
-.sh-card .gcard.big { aspect-ratio: 1 / 1; }
-.sh-card .gcard.big.fb-note { aspect-ratio: auto; min-height: 120px; }
-.sh-row { align-items: start; }
-@media (min-width: 901px) { .sh-row { grid-auto-columns: 340px; } }
-@media (min-width: 641px) { .sh-card .gcard.big:not(.fb-note) { aspect-ratio: 4 / 3; } }

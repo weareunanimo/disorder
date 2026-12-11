@@ -5,6 +5,15 @@ import type { Backend } from './data/backend';
 import { EMPTY_FILTERS, type FilterState } from './lib/filters';
 import { isSort, type Sort } from './lib/sort';
 
+/** Ordem inicial. Mais relevantes virou o padrão: quem estava no antigo padrão (Mais recentes) passa para ele uma vez. */
+function startSort(): Sort {
+  const saved = read('disorder.sort');
+  try {
+    if (!localStorage.getItem('disorder.sort.rel1')) { localStorage.setItem('disorder.sort.rel1', '1'); if (!saved || saved === 'new') return 'rel'; }
+  } catch { /* sem armazenamento */ }
+  return isSort(saved) ? (saved as Sort) : 'rel';
+}
+
 export type Then =
   | { type: 'stay' }
   | { type: 'dest' }
@@ -140,7 +149,7 @@ export const useStore = create<State>(() => ({
   buildQueue: [],
   profileOpen: false,
   newMenu: false,
-  sort: isSort(read('disorder.sort')) ? (read('disorder.sort') as Sort) : 'new',
+  sort: startSort(),
   theme: (['light', 'dark', 'system'] as Theme[]).includes(read('disorder.theme') as Theme) ? (read('disorder.theme') as Theme) : 'light',
 
   ...EMPTY_FILTERS,

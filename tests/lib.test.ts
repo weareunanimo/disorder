@@ -296,26 +296,19 @@ describe('link sem https', () => {
   });
 });
 
-describe('faixa Para agora', () => {
+describe('ordem Mais relevantes', () => {
   const d = (s: string) => new Date(s).getTime();
   const L = (id: string, criadoEm: number, extra: Partial<Link> = {}) => ({ id, url: 'https://a.com/' + id, nota: '', pastaIds: [], criadoEm, plataforma: 'web', ...extra } as unknown as Link);
-  const it2 = (ok: boolean) => ({ id: Math.random().toString(36), t: 'x', ok });
-  it('junta listas em aberto e o último dia, sem repetir e sem arquivados', async () => {
-    const { shelfItems } = await import('../src/lib/shelf');
+  const item = (ok: boolean) => ({ id: Math.random().toString(36), t: 'x', ok });
+  it('lista em aberto, depois o último dia salvo, depois o resto do mais novo ao mais antigo', () => {
     const links = [
       L('velho', d('2026-11-01T10:00')),
-      L('lista', d('2026-11-20T10:00'), { lista: [it2(true), it2(false)] }),
-      L('feita', d('2026-11-21T10:00'), { lista: [it2(true)] }),
-      L('arq', d('2026-11-22T10:00'), { lista: [it2(false)], arquivadoEm: 1 }),
+      L('feita', d('2026-11-21T10:00'), { lista: [item(true)] }),
+      L('lista', d('2026-11-20T10:00'), { lista: [item(true), item(false)] }),
+      L('meio', d('2026-11-25T10:00')),
       L('hoje1', d('2026-12-05T09:00')),
-      L('hoje2', d('2026-12-05T20:00'), { lista: [it2(false)] }),
+      L('hoje2', d('2026-12-05T20:00'), { lista: [item(false)] }),
     ];
-    const { items, day } = shelfItems(links);
-    expect(items.map(l => l.id)).toEqual(['hoje2', 'lista', 'hoje1']);
-    expect(day).toBe('2026-12-05');
-  });
-  it('vazio quando não há nada', async () => {
-    const { shelfItems } = await import('../src/lib/shelf');
-    expect(shelfItems([]).items).toEqual([]);
+    expect(sortLinks(links, 'rel').map(l => l.id)).toEqual(['hoje2', 'lista', 'hoje1', 'meio', 'feita', 'velho']);
   });
 });

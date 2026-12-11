@@ -14,8 +14,20 @@ function previewApi() {
   };
 }
 
+// Versão do build: o commit na Vercel, ou a hora do build fora dela. Vai no código e no /version.json.
+const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA || String(Date.now())).slice(0, 12);
+function versionFile() {
+  return {
+    name: 'version-file',
+    generateBundle(this: { emitFile: (f: { type: 'asset'; fileName: string; source: string }) => void }) {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify({ v: VERSION }) });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), previewApi()],
+  plugins: [react(), previewApi(), versionFile()],
+  define: { __APP_VERSION__: JSON.stringify(VERSION) },
   build: { target: 'es2022', sourcemap: false },
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 });

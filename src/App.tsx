@@ -7,8 +7,6 @@ import { SubBar } from './components/Toolbar';
 import { TagHits, TagsGrid } from './components/TagsGrid';
 import { useVisible } from './hooks/useVisible';
 import { useSearching } from './hooks/useSearching';
-import { filterCount } from './lib/filters';
-import { Shelf } from './components/Shelf';
 import { LinkList } from './components/LinkList';
 import { Settings } from './components/Settings';
 import { SelectionBar } from './components/SelectionBar';
@@ -30,12 +28,10 @@ function useBodyClasses() {
 
 function Content({ settings }: { settings: boolean }) {
   const view = useStore(s => s.view), n = useVisible().length, searching = useSearching();
-  // A faixa Para agora só aparece no Tudo sem filtro: com filtro, a pessoa já está procurando algo específico.
-  const filtered = useStore(s => filterCount({ q: s.q, plats: s.plats, kinds: s.kinds, fp: s.fp, from: s.from, to: s.to }, s.view) > 0);
   return (
     <section aria-labelledby="view-title">
       <SubBar count={n} />
-      {settings ? <Settings /> : searching ? <><TagHits /><LinkList /></> : view === 'tags' ? <TagsGrid /> : <>{view === 'all' && !filtered && <Shelf />}<LinkList /></>}
+      {settings ? <Settings /> : searching ? <><TagHits /><LinkList /></> : view === 'tags' ? <TagsGrid /> : <LinkList />}
     </section>
   );
 }
