@@ -112,7 +112,7 @@ describe('cartão inteligente', () => {
     expect(fmtDuration(3723)).toBe('1:02:03');
   });
   it('mostra o domínio como origem dos sites', () => {
-    expect(originOf(link({ plataforma: 'web', url: 'https://www.blog.com/a', leitura: 4 }))).toBe('blog.com');
+    expect(originOf(link({ plataforma: 'web', url: 'https://www.blog.com/a', leitura: 4 }))).toBe('blog');
     expect(originOf(link({ plataforma: 'youtube', tipo: 'Short' }))).toBe('YouTube');
   });
   it('só mostra resumo quando acrescenta algo', () => {
@@ -310,5 +310,18 @@ describe('ordem Mais relevantes', () => {
       L('hoje2', d('2026-12-05T20:00'), { lista: [item(false)] }),
     ];
     expect(sortLinks(links, 'rel').map(l => l.id)).toEqual(['hoje2', 'lista', 'hoje1', 'meio', 'feita', 'velho']);
+  });
+});
+
+describe('nome do site na origem', () => {
+  it('tira www, subdomínio e extensão', async () => {
+    const { siteName } = await import('../src/lib/platforms');
+    expect(siteName('casaecozinha.com.br')).toBe('casaecozinha');
+    expect(siteName('meli.la')).toBe('meli');
+    expect(siteName('www.jardimdomundo.com')).toBe('jardimdomundo');
+    expect(siteName('news.ycombinator.com')).toBe('ycombinator');
+    expect(siteName('bbc.co.uk')).toBe('bbc');
+    expect(siteName('m.folha.uol.com.br')).toBe('uol');
+    expect(siteName('localhost')).toBe('localhost');
   });
 });
