@@ -169,7 +169,18 @@ export const readLabel = (min: number) => min + ' min de leitura';
 export function originOf(l: Pick<Link, 'plataforma' | 'host' | 'url'>): string {
   if (l.plataforma !== 'web') return PLAT[l.plataforma].label;
   if (!l.url) return 'Nota';
-  return l.host || shortUrl(l.url).split('/')[0].replace(/^(m|mobile)\./, '');
+  return siteName(l.host || shortUrl(l.url).split('/')[0]);
+}
+
+/** Rótulos de segundo nível que fazem parte da extensão: .com.br, .co.uk, .org.br. */
+const SLD = new Set(['com', 'net', 'org', 'gov', 'edu', 'co', 'art', 'blog', 'ind', 'eng', 'tv', 'ltd', 'ac', 'or', 'ne', 'mil']);
+/** Só o nome do site, sem www, subdomínio e extensão: casaecozinha.com.br vira casaecozinha, meli.la vira meli. */
+export function siteName(host: string): string {
+  const parts = host.toLowerCase().replace(/:\d+$/, '').split('.').filter(Boolean);
+  if (parts.length < 2 || /^\d+$/.test(parts[parts.length - 1])) return host;
+  parts.pop();
+  if (parts.length > 1 && SLD.has(parts[parts.length - 1])) parts.pop();
+  return parts[parts.length - 1] || host;
 }
 
 /** Resumo só entra no cartão se acrescenta algo ao título. */
