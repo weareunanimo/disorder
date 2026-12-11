@@ -1629,3 +1629,12 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 .omni input::placeholder { text-overflow: ellipsis; }
 .subbar .tabs { flex: none; }
 @media (min-width: 641px) { .hdr-in .hdr-mid { grid-column: 2; } .hdr-in .hdr-r { grid-column: 3; } }
+
+/* Busca embaixo das abas e da ordem, em largura total. O cabeçalho só guarda Novo, app e perfil e rola com a página;
+   quem fica preso no topo ao rolar é a busca. */
+.hdr { position: static; }
+.hdr-in { display: flex; justify-content: flex-end; }
+.searchrow { position: sticky; top: 0; z-index: 40; background: var(--bg); margin: -6px 0 16px; padding: 8px 0 10px; border-bottom: 2px solid transparent; transition: border-color .15s ease; }
+.searchrow.scrolled { border-bottom-color: var(--ink); }
+.searchrow .omni { width: 100%; }
+.searchrow .building { max-width: none; margin: 10px 0 0; }

@@ -376,47 +376,38 @@ export function Tabs() {
   );
 }
 
-/** Esconde a segunda linha do cabeçalho ao descer (celular) e mostra ao subir. */
-function useCollapse() {
-  const [min, setMin] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const on = () => {
-      const y = window.scrollY, d = y - last;
-      if (Math.abs(d) < 6) return;
-      setMin(y > 80 && d > 0);
-      last = y;
-    };
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
-  return min;
-}
-
-/** Cabeçalho: Tudo | Tags, a busca no meio e, à direita, Novo, app e perfil. */
 export function Header() {
-  const addOpen = useStore(s => s.modal?.kind === 'add');
-  const min = useCollapse();
-  const scrolled = useScrolled();
   return (
-    <header className={'hdr' + (min ? ' min' : '') + (scrolled ? ' scrolled' : '')}>
+    <header className="hdr">
       <div className="hdr-in">
-        <div className="hdr-mid"><OmniBar /></div>
         <div className="hdr-r"><NewButton /><AppButton /><Profile /></div>
       </div>
-      {!addOpen && <Building />}
     </header>
   );
 }
 
-function useScrolled() {
+/** Busca em largura total, logo abaixo das abas e da ordem. Fica presa no topo ao rolar, com o painel de salvar logo embaixo. */
+export function SearchRow() {
+  const addOpen = useStore(s => s.modal?.kind === 'add');
+  const ref = useRef<HTMLDivElement>(null);
+  const stuck = useStuck(ref);
+  return (
+    <div ref={ref} className={'searchrow' + (stuck ? ' scrolled' : '')}>
+      <OmniBar />
+      {!addOpen && <Building />}
+    </div>
+  );
+}
+
+/** A busca está presa no topo? Só aí ganha a linha de baixo, para separar da lista que passa por trás. */
+function useStuck(ref: React.RefObject<HTMLElement | null>) {
   const [s, setS] = useState(false);
   useEffect(() => {
-    const on = () => setS(window.scrollY > 4);
+    const on = () => { const el = ref.current; setS(!!el && window.scrollY > 0 && el.getBoundingClientRect().top <= 0.5); };
     on();
     window.addEventListener('scroll', on, { passive: true });
     return () => window.removeEventListener('scroll', on);
-  }, []);
+  }, [ref]);
   return s;
 }
 
