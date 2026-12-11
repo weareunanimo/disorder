@@ -75,15 +75,14 @@ function GTags({ tags }: { tags: Folder[] }) {
   );
 }
 
-interface Props { link: Link; folders: Folder[]; selected: boolean; flash: boolean; loading: boolean; selecting: boolean; big?: boolean }
+interface Props { link: Link; folders: Folder[]; selected: boolean; flash: boolean; loading: boolean; selecting: boolean }
 
 /**
  * Cartão da Galeria: imagem de ponta a ponta, só dois elementos à vista (origem no topo, título na base).
  * Clique abre o link. No mouse, passar por cima revela data e ações. No toque, segurar abre o menu.
  */
-export const GalleryCard = memo(function GalleryCard({ link: l, folders, selected, flash, loading, selecting, big }: Props) {
+export const GalleryCard = memo(function GalleryCard({ link: l, folders, selected, flash, loading, selecting }: Props) {
   const titulo = titleOf(l);
-  const mk = big ? 'sh:' + l.id : l.id;
   const img = thumbOf({ thumb: l.thumb });
   const [broken, setBroken] = useState(false), [iconBroken, setIconBroken] = useState(false);
   const note = !l.url;
@@ -105,7 +104,7 @@ export const GalleryCard = memo(function GalleryCard({ link: l, folders, selecte
       if (!press.current) return;
       press.current.fired = true;
       navigator.vibrate?.(8);
-      setCardMenu(mk);
+      setCardMenu(l.id);
     }, LONG_PRESS);
     press.current = { t, x: e.clientX, y: e.clientY, fired: false };
   };
@@ -128,8 +127,8 @@ export const GalleryCard = memo(function GalleryCard({ link: l, folders, selecte
 
   const quote = fb === 'quote' ? quoteOf(l) : '';
   return (
-    <article className={'gcard' + (big ? ' big' : '') + (note ? ' fb fb-note' : fb ? ' fb fb-' + fb : '') + (flash ? ' flash' : '') + (loading ? ' loading' : '')} data-id={l.id}
-      data-c={fb && fb !== 'quote' ? hue(origin) : undefined} style={big ? undefined : vtName(l.id)} data-selected={selected || undefined} aria-busy={loading || undefined}>
+    <article className={'gcard' + (note ? ' fb fb-note' : fb ? ' fb fb-' + fb : '') + (flash ? ' flash' : '') + (loading ? ' loading' : '')} data-id={l.id}
+      data-c={fb && fb !== 'quote' ? hue(origin) : undefined} style={vtName(l.id)} data-selected={selected || undefined} aria-busy={loading || undefined}>
       <a className="g-hit" href={l.url || '#'} target="_blank" rel="noopener noreferrer" aria-label={titulo + ', ' + origin + (kind ? ', ' + kind : '') + (tags.length ? ', tags: ' + tags.map(t => t.nome).join(', ') : '')}
         onClick={onClick} onPointerDown={onPointerDown} onPointerUp={cancel} onPointerCancel={cancel} onPointerMove={onPointerMove}
         onContextMenu={e => { if (isTouch()) e.preventDefault(); }} draggable={false}>
@@ -139,7 +138,7 @@ export const GalleryCard = memo(function GalleryCard({ link: l, folders, selecte
           <span className="g-note">
             <span className="g-ttl">{titulo}</span>
             {l.nota.trim() && <span className="g-nt">{l.nota.trim()}</span>}
-            {!big && <ListPeek link={l} max={l.nota.trim() ? 3 : 5} />}
+            <ListPeek link={l} max={l.nota.trim() ? 3 : 5} />
           </span>
         )}
         {fb === 'quote' && <blockquote className="g-quote"><span className="g-qm" aria-hidden="true">“</span><span className="g-qt">{quote}</span></blockquote>}
@@ -166,8 +165,8 @@ export const GalleryCard = memo(function GalleryCard({ link: l, folders, selecte
         <span className="g-date" title={kind || undefined}>{ago(l.criadoEm || Date.now())}</span>
         <span className="g-acts">
           {!note && <a className="g-btn" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={'Abrir ' + titulo} title="Abrir o link original"><IcoOpen /></a>}
-          <button type="button" className="g-btn" aria-label={'Tags de ' + titulo} title="Tags" data-cmenu={mk} onClick={() => setCardMenu(mk, true)}><IcoTag /></button>
-          <CardMenu link={l} titulo={titulo} arq={arq} anchor={menuAnchor} menuKey={mk} />
+          <button type="button" className="g-btn" aria-label={'Tags de ' + titulo} title="Tags" data-cmenu={l.id} onClick={() => setCardMenu(l.id, true)}><IcoTag /></button>
+          <CardMenu link={l} titulo={titulo} arq={arq} anchor={menuAnchor} />
         </span>
       </div>
       <button type="button" className="g-pick" role="checkbox" aria-checked={selected} aria-label={'Selecionar ' + titulo} onClick={e => toggleSel(l.id, e.shiftKey)}>
