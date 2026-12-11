@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useStore } from './store';
 import { useGlobalEvents } from './hooks/useGlobalEvents';
 import { Brand, LoadError, Toast } from './components/Bits';
-import { Header } from './components/Header';
+import { Header, SearchRow } from './components/Header';
 import { SubBar } from './components/Toolbar';
 import { TagHits, TagsGrid } from './components/TagsGrid';
 import { useVisible } from './hooks/useVisible';
@@ -31,6 +31,7 @@ function Content({ settings }: { settings: boolean }) {
   return (
     <section aria-labelledby="view-title">
       <SubBar count={n} />
+      {!settings && <SearchRow />}
       {settings ? <Settings /> : searching ? <><TagHits /><LinkList /></> : view === 'tags' ? <TagsGrid /> : <LinkList />}
     </section>
   );
