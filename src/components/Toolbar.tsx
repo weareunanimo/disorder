@@ -123,9 +123,10 @@ export function ViewSwitch() {
   const layout = useStore(s => s.layout), wide = useWide();
   return (
     <div className="seg view" role="group" aria-label="Visualização">
-      <button type="button" aria-pressed={layout === 'cards' || (layout === 'list' && !wide)} aria-label="Grade" title="Grade: cartões com resumo" onClick={() => setLayout('cards')}><IcoCards /></button>
-      {wide && <button type="button" aria-pressed={layout === 'list'} aria-label="Lista" title="Lista: uma linha por link" onClick={() => setLayout('list')}><IcoList /></button>}
-      <button type="button" aria-pressed={layout === 'gallery'} aria-label="Galeria" title="Galeria: só as imagens, mais links por tela" onClick={() => setLayout('gallery')}><IcoGallery /></button>
+      {/* No celular e no tablet são só dois modos de verdade: cartões (a galeria) e lista. A Grade com resumo é coisa de tela larga. */}
+      {wide && <button type="button" aria-pressed={layout === 'cards'} aria-label="Grade" title="Grade: cartões com resumo" onClick={() => setLayout('cards')}><IcoCards /></button>}
+      <button type="button" aria-pressed={layout === 'gallery' || (layout === 'cards' && !wide)} aria-label={wide ? 'Galeria' : 'Cartões'} title={wide ? 'Galeria: só as imagens, mais links por tela' : 'Cartões'} onClick={() => setLayout('gallery')}><IcoGallery /></button>
+      <button type="button" aria-pressed={layout === 'list'} aria-label="Lista" title="Lista: uma linha por link" onClick={() => setLayout('list')}><IcoList /></button>
     </div>
   );
 }

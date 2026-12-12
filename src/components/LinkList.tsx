@@ -169,8 +169,9 @@ export function LinkList() {
     return () => io.disconnect();
   }, [more, limit]);
 
-  const gallery = layout === 'gallery';
-  const cls = 'list ' + (gallery ? 'gallery' : layout === 'list' && wide ? 'compact' : 'grid') + (sel.length ? ' has-sel' : '');
+  // Fora da tela larga, a Grade com resumo vira a galeria: lá só existem cartões e lista.
+  const gallery = layout === 'gallery' || (layout === 'cards' && !wide);
+  const cls = 'list ' + (gallery ? 'gallery' : layout === 'list' ? 'compact' : 'grid') + (sel.length ? ' has-sel' : '');
   const style = { marginTop: 14 };
   if (!loaded && !loadError) return <div className={cls} id="list" style={style}><div className="empty"><b>Carregando seus links</b></div></div>;
   if (loadError) return <div className={cls} id="list" style={style} />;

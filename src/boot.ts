@@ -1,5 +1,5 @@
 import { backend, get, set, setBackend } from './store';
-import { toast, applyTheme, busy, checkClipboard, enrichPending, fixView, capture, holdInstall, markSetup, mergeFresh } from './actions';
+import { toast, applyTheme, busy, checkClipboard, enrichPending, fixView, capture, holdInstall, markSetup, mergeFresh, flushItems } from './actions';
 import { linkIn } from './lib/setup';
 import { localBackend, type Snapshot } from './data/backend';
 import { normLink } from './lib/tags';
@@ -50,6 +50,9 @@ export async function boot() {
   window.addEventListener('beforeinstallprompt', holdInstall);
   window.addEventListener('appinstalled', () => markSetup('app'));
   watchUpdates();
+  // Saiu do app ou fechou a aba no meio de uma edição: grava na hora, sem esperar a pausa de digitação.
+  window.addEventListener('pagehide', flushItems);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushItems(); });
   if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => { /* instalação é opcional */ });
 
   let first = true;

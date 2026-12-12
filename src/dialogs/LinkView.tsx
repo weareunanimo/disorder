@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { set, useStore } from '../store';
 import { useVisible } from '../hooks/useVisible';
-import { addLinkToNote, backToNew, closeModal, dropIfEmpty, flushItems, openModal, patchItem, setArchived, startList, tagItemNew, toast } from '../actions';
+import { addLinkToNote, backToNew, closeModal, dropIfEmpty, flushItems, openModal, patchItem, setArchived, tagItemNew, toast } from '../actions';
 import { Checklist } from '../components/Checklist';
-import { Jot } from '../components/Jot';
 import { useKeyboardInset } from '../hooks/useKeyboard';
 import { isNote, ordered } from '../lib/notes';
 import { tagsOf, withTag, withoutTag } from '../lib/tags';
@@ -77,6 +76,18 @@ function TagPick({ l }: { l: Link }) {
   );
 }
 
+/** Nota do link, dentro do conteúdo: um campo de verdade que parece uma linha "Adicionar nota" até ser usado. Cresce com o texto. */
+function NoteField({ l }: { l: Link }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { const t = ref.current; if (t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; } }, [l.nota]);
+  return (
+    <label className={'lv-notef' + (l.nota.trim() ? ' has' : '')}>
+      <span className="sr">Nota</span>
+      <textarea ref={ref} value={l.nota} rows={1} maxLength={5000} placeholder="Adicionar nota" onChange={e => patchItem(l.id, { nota: e.target.value })} />
+    </label>
+  );
+}
+
 /** Corpo de uma nota: título, texto, lista, tags e, se quiser, um link. Grava sozinho. */
 function NoteBody({ l, fresh }: { l: Link; fresh?: 'note' | 'list' }) {
   const [linkOpen, setLinkOpen] = useState(false), [raw, setRaw] = useState(''), [err, setErr] = useState('');
@@ -91,9 +102,8 @@ function NoteBody({ l, fresh }: { l: Link; fresh?: 'note' | 'list' }) {
         onChange={e => patchItem(l.id, { titulo: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); text.current?.focus(); } }} />
       <textarea ref={text} className="nt-text" value={l.nota} placeholder="Escreva aqui" aria-label="Texto da nota" rows={2} maxLength={5000}
         onChange={e => patchItem(l.id, { nota: e.target.value })} />
-      {l.lista?.length ? <Checklist link={l} autoFocus={fresh === 'list'} /> : null}
+      <Checklist link={l} autoFocus={fresh === 'list'} />
       <div className="nt-add">
-        {!l.lista?.length && <button type="button" className="lv-tagbtn" onClick={() => startList(l.id)}>+ Lista</button>}
         {!linkOpen && <button type="button" className="lv-tagbtn" onClick={() => setLinkOpen(true)}>+ Link</button>}
       </div>
       {linkOpen && (
@@ -193,8 +203,8 @@ export function LinkView({ id, fresh }: { id: string; fresh?: 'note' | 'list' })
           {note ? <NoteBody l={l} fresh={fresh} /> : <>
           <h2 id="lv-t">{titulo}</h2>
           {resumo && <p className="lv-sum">{resumo}</p>}
-          {l.nota && <p className="lv-note">{l.nota}</p>}
-          {l.lista?.length ? <Checklist link={l} /> : null}
+          <NoteField l={l} />
+          <Checklist link={l} />
           <div className="lv-tags" aria-label="Tags">
             {tags.map(t => <span key={t.id} className="tag" data-c={colorOf(t)} data-s={shapeOf(t)}>{t.nome}</span>)}
             <button type="button" className="lv-tagbtn" onClick={() => openModal({ kind: 'link', id: l.id })}>{tags.length ? 'Mudar tags' : '+ Tag'}</button>
@@ -210,7 +220,6 @@ export function LinkView({ id, fresh }: { id: string; fresh?: 'note' | 'list' })
             <button type="button" className="btn outline sm icon danger" aria-label="Excluir" title="Excluir" onClick={() => openModal({ kind: 'delete', ids: [l.id], then: next || prev || undefined, back: l.id })}><IcoTrash /></button>
           </div>
         </div>
-        {!note && <Jot key={l.id} link={l} />}
         </div>
       </div>
     </div>
