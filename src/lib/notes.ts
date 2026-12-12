@@ -1,3 +1,4 @@
+import { tidyTitle } from './platforms';
 import type { Link, ListItem } from '../types';
 
 /** Nota: item sem link, só com título, texto e lista. Mora na mesma coleção dos links. */
@@ -26,7 +27,7 @@ export function listStats(l: Pick<Link, 'lista'>) {
 export function noteTitle(l: Pick<Link, 'titulo' | 'nota' | 'lista'>): string {
   const first = (l.nota || '').split('\n').map(x => x.trim()).find(Boolean);
   const item = (l.lista || []).find(i => i.t.trim())?.t.trim();
-  return (l.titulo || '').trim() || first || item || 'Nota sem título';
+  return tidyTitle(l.titulo || '') || tidyTitle(first || '') || tidyTitle(item || '') || 'Nota sem título';
 }
 
 /** Lista vinda de fora (importar arquivo, outro aparelho): só o que tem a forma certa. */

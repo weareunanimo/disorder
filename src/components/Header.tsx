@@ -10,7 +10,7 @@ import { kindLabel } from '../lib/kinds';
 import { tagsOf } from '../lib/tags';
 import { browserName, platform, setupDone, type Setup } from '../lib/setup';
 import { storeOf } from '../lib/stores';
-import { shortUrl, thumbOf } from '../lib/platforms';
+import { shortUrl, thumbOf, tidyTyping } from '../lib/platforms';
 import { flyToCard } from '../lib/fly';
 import { temaKey } from '../lib/auto';
 import { sameName } from '../lib/folders';
@@ -129,7 +129,7 @@ export function Building({ inline = false }: { inline?: boolean }) {
             <label className="f" htmlFor="bd-t">Título{!titulo.trim() && <span className="bd-req"> obrigatório</span>}
               <span className="inw bd-tw">
                 <textarea ref={titleRef} id="bd-t" rows={1} value={titulo} placeholder="Escreva um título" aria-invalid={tried && !titulo.trim() || undefined} enterKeyHint="done"
-                  onChange={e => setTitulo(e.target.value.replace(/\s*\n+\s*/g, ' '))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
+                  onChange={e => setTitulo(tidyTyping(e.target.value.replace(/\s*\n+\s*/g, ' ')))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
                 {titulo && <button type="button" className="bd-clear" aria-label="Limpar o título" title="Limpar" onClick={() => { setTitulo(''); titleRef.current?.focus(); }}><IcoX /></button>}
               </span>
             </label>

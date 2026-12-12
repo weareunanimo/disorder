@@ -337,3 +337,14 @@ describe('nome do navegador', () => {
     expect(await as('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148')).toBe('');
   });
 });
+
+describe('título sem aspas e começando por letra ou número', () => {
+  it('limpa aspas e símbolos do começo', async () => {
+    const { tidyTitle } = await import('../src/lib/platforms');
+    expect(tidyTitle('“Bolo de cenoura”')).toBe('Bolo de cenoura');
+    expect(tidyTitle('"Receita" da vó')).toBe('Receita da vó');
+    expect(tidyTitle('— 10 dicas de jardim')).toBe('10 dicas de jardim');
+    expect(tidyTitle('Pão d\'água')).toBe("Pão d'água");
+    expect(tidyTitle('«Ótimo»')).toBe('Ótimo');
+  });
+});

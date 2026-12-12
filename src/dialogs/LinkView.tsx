@@ -9,7 +9,7 @@ import { isNote, ordered } from '../lib/notes';
 import { tagsOf, withTag, withoutTag } from '../lib/tags';
 import { IcoWhats } from '../components/icons';
 import type { Link } from '../types';
-import { PLAT, ago, titleOf, originOf, summaryOf, thumbOf } from '../lib/platforms';
+import { PLAT, ago, titleOf, originOf, summaryOf, thumbOf, tidyTyping } from '../lib/platforms';
 import { kindLabel } from '../lib/kinds';
 import { byName, colorOf, shapeOf } from '../lib/folders';
 import { liveTags } from '../lib/tags';
@@ -100,7 +100,7 @@ function NoteBody({ l, fresh }: { l: Link; fresh?: 'note' | 'list' }) {
   return (
     <>
       <input ref={title} id="lv-t" className="nt-title" value={l.titulo} placeholder="Título" aria-label="Título da nota" maxLength={140}
-        onChange={e => patchItem(l.id, { titulo: e.target.value })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); text.current?.focus(); } }} />
+        onChange={e => patchItem(l.id, { titulo: tidyTyping(e.target.value) })} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); text.current?.focus(); } }} />
       <textarea ref={text} className="nt-text" value={l.nota} placeholder="Escreva aqui" aria-label="Texto da nota" rows={2} maxLength={5000}
         onChange={e => patchItem(l.id, { nota: e.target.value })} />
       <Checklist link={l} autoFocus={fresh === 'list'} />

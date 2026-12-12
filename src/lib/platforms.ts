@@ -106,8 +106,18 @@ type TitleSrc = Pick<Link, 'plataforma' | 'tipo' | 'autor'> & { host?: string; u
 /** Título provisório, usado até o preview trazer o título de verdade. */
 /** Título que aparece: o editado à mão, senão o da IA, senão o da página, senão um montado da origem. */
 export function titleOf(l: TitleSrc & { titulo?: string; tituloIA?: string; tituloAuto?: string }): string {
-  return (l.titulo || '').trim() || (l.tituloIA || '').trim() || (l.tituloAuto || '').trim() || autoTitle(l);
+  return tidyTitle(l.titulo || '') || tidyTitle(l.tituloIA || '') || tidyTitle(l.tituloAuto || '') || tidyTitle(autoTitle(l)) || autoTitle(l);
 }
+
+/**
+ * Título sempre começa com letra ou número, e nunca tem aspas: assim a ordem alfabética fica certa.
+ * Vale para o que a pessoa digita, para a IA e para o título que vem do site. Apóstrofo dentro da palavra (d'água) fica.
+ */
+export function tidyTitle(s: string): string {
+  return s.replace(/["“”„‟«»〝〞＂]/g, '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/[‘’'`´]+$/u, '').trim();
+}
+/** Versão para o campo enquanto a pessoa digita: tira aspas e o que vem antes da primeira letra, sem cortar o espaço do fim. */
+export const tidyTyping = (s: string) => s.replace(/["“”„‟«»〝〞＂]/g, '').replace(/^[^\p{L}\p{N}]+/u, '');
 
 export function autoTitle(l: TitleSrc): string {
   const a = l.autor;
