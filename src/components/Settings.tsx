@@ -3,7 +3,7 @@ import { useStore, type Theme } from '../store';
 import { exportData, importData, openModal, refreshPreviews, restoreFolder, setAi, setProfileName, setTheme, signOut, summarizeExisting } from '../actions';
 import { CFG } from '../config';
 import { hasTag } from '../lib/tags';
-import { byName, colorOf, shapeOf } from '../lib/folders';
+import { byName, colorOf } from '../lib/folders';
 import { plural } from '../lib/text';
 import { useCounts, useSortedFolders } from '../hooks/useVisible';
 
@@ -76,8 +76,8 @@ export function Settings() {
               <ul className="tag-cloud">
                 {byName(folders).map(f => (
                   <li key={f.id}>
-                    <button type="button" className="tag tag-edit" data-c={colorOf(f)} data-s={shapeOf(f)} aria-label={'Editar tag ' + f.nome + ', ' + plural(counts.by.get(f.id) || 0, '1 link', 'links')} onClick={() => openModal({ kind: 'edit', id: f.id })}>
-                      {f.nome}<span className="tc-n">{counts.by.get(f.id) || 0}</span>
+                    <button type="button" className="chip tag-edit" aria-label={'Editar tag ' + f.nome + ', ' + plural(counts.by.get(f.id) || 0, '1 link', 'links')} onClick={() => openModal({ kind: 'edit', id: f.id })}>
+                      <span className="tc-sw" style={{ background: `var(--tag${colorOf(f)}-bg)` }} aria-hidden="true" />{f.nome}<span className="tc-n">{counts.by.get(f.id) || 0}</span>
                     </button>
                   </li>
                 ))}
