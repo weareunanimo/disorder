@@ -1,9 +1,9 @@
-import { byName } from '../lib/folders';
+import { byName, colorOf, SW_NAMES } from '../lib/folders';
 import { useEffect, useRef, useState } from 'react';
 import { get, set, useStore, type ModalState, type Then } from '../store';
 import { useKeyboardInset } from '../hooks/useKeyboard';
 import { IcoBack } from '../components/icons';
-import { archiveFolder, backToNew, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
+import { archiveFolder, backToNew, setFolderColor, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
 import type { Link } from '../types';
 import { isArch } from '../lib/filters';
 import { PLAT, autoTitle, fmtDate, fmtDuration, shortUrl } from '../lib/platforms';
@@ -86,8 +86,14 @@ function FolderDialog({ m }: { m: Extract<ModalState, { kind: 'new' | 'edit' }> 
       <form noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }} onSubmit={e => { e.preventDefault(); submit(); }}>
         <label className="f">Nome<span className="inw"><input type="text" id="folder-nome" name="nome" maxLength={40} autoComplete="off" placeholder="Por exemplo, Receitas" value={nome} onChange={e => setNome(e.target.value)} /></span></label>
         <p className="ferr" role="alert">{err}</p>
+        {f && <TagColor f={f} />}
+        {f && (
+          <div className="row tag-more">
+            <button type="button" className="btn outline sm" onClick={() => openModal({ kind: 'archive-folder', id: f.id })}>Arquivar tag</button>
+            <button type="button" className="btn danger sm" onClick={() => openModal({ kind: 'confirm', id: f.id })}>Excluir tag</button>
+          </div>
+        )}
         <div className="row">
-          {f && <button type="button" className="btn danger" style={{ marginRight: 'auto' }} onClick={() => openModal({ kind: 'confirm', id: f.id })}>Excluir tag</button>}
           <button type="button" className="btn outline" onClick={cancelModal}>Cancelar</button>
           <button type="submit" className="btn primary">{f ? 'Salvar' : 'Criar tag'}</button>
         </div>
@@ -96,15 +102,33 @@ function FolderDialog({ m }: { m: Extract<ModalState, { kind: 'new' | 'edit' }> 
   );
 }
 
+/** Cor da tag no diálogo de editar: troca na hora. */
+function TagColor({ f }: { f: { id: string; cor?: number } }) {
+  const live = useStore(s => s.folders.find(x => x.id === f.id));
+  const c = live ? colorOf(live) : 0;
+  return (
+    <div className="f">
+      <span id="tc-l">Cor</span>
+      <div className="pal tag-pal" role="radiogroup" aria-labelledby="tc-l">
+        {SW_NAMES.map((name, k) => (
+          <button key={k} type="button" className="sw-btn" role="radio" aria-checked={k === c} style={{ background: `var(--tag${k}-bg)` }} aria-label={name} title={name} onClick={() => setFolderColor(f.id, k)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Nova tag pelo menu Novo: tela cheia como Novo link, Nota e Lista, com Voltar e Salvar no topo. */
 function NewTagScreen({ then }: { then?: Then }) {
+  // Vindo de Ajustes, Voltar só fecha; vindo do menu Novo, volta para ele.
+  const back = useStore(s => s.view) === 'settings' ? closeModal : backToNew;
   const [nome, setNome] = useState(''), [err, setErr] = useState('');
   const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   useKeyboardInset(root);
   useEffect(() => {
     document.body.classList.add('locked');
     input.current?.focus({ preventScroll: true });
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); backToNew(); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); back(); } };
     document.addEventListener('keydown', esc, true);
     return () => { document.body.classList.remove('locked'); document.removeEventListener('keydown', esc, true); };
   }, []);
@@ -113,7 +137,7 @@ function NewTagScreen({ then }: { then?: Then }) {
     <div className="overlay lv-ov" onMouseDown={e => { if (e.target === e.currentTarget) closeModal(); }}>
       <form ref={root as unknown as React.RefObject<HTMLFormElement>} className="lv note add" role="dialog" aria-modal="true" aria-labelledby="nt-h" noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
         <div className="lv-top">
-          <button type="button" className="lv-x" aria-label="Voltar para o menu Novo" title="Voltar" onClick={backToNew}><IcoBack /></button>
+          <button type="button" className="lv-x" aria-label="Voltar" title="Voltar" onClick={back}><IcoBack /></button>
           <button type="submit" className="btn primary sm lv-done" disabled={!nome.trim()}>Salvar</button>
         </div>
         <div className="lv-info">

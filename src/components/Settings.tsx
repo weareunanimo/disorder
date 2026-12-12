@@ -1,13 +1,11 @@
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { set, useStore, type Theme } from '../store';
-import { exportData, importData, moveFolder, openModal, refreshPreviews, renameFolder, restoreFolder, setFolderColor, setAi, setProfileName, setTheme, signOut, summarizeExisting } from '../actions';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useStore, type Theme } from '../store';
+import { exportData, importData, openModal, refreshPreviews, restoreFolder, setAi, setProfileName, setTheme, signOut, summarizeExisting } from '../actions';
 import { CFG } from '../config';
 import { hasTag } from '../lib/tags';
-import type { Folder } from '../types';
-import { SW_NAMES, colorOf } from '../lib/folders';
+import { byName, colorOf, shapeOf } from '../lib/folders';
 import { plural } from '../lib/text';
 import { useCounts, useSortedFolders } from '../hooks/useVisible';
-import { IcoArchive, IcoDown, IcoTrashSm, IcoUp } from './icons';
 
 const THEMES: [Theme, string][] = [['light', 'Claro'], ['dark', 'Escuro'], ['system', 'Sistema']];
 const blurOnEnter = (e: KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') e.currentTarget.blur(); };
@@ -22,34 +20,6 @@ function CommitInput({ value, onCommit, ...rest }: { value: string; onCommit: (v
   );
 }
 
-function FolderRow({ f, i, last, count, drag }: { f: Folder; i: number; last: boolean; count: number; drag: { id: string | null; over: string | null; start: (id: string, e: DragEvent) => void; over_: (id: string, e: DragEvent) => void; drop: (id: string, e: DragEvent) => void; end: () => void } }) {
-  const palOpen = useStore(s => s.pal === f.id);
-  const c = colorOf(f), swatch = useRef<HTMLButtonElement>(null);
-  return (
-    <li className={'frow' + (drag.id === f.id ? ' drag' : '') + (drag.over === f.id ? ' over' : '')} draggable data-id={f.id}
-      onDragStart={e => { if ((e.target as HTMLElement).closest('input')) { e.preventDefault(); return; } drag.start(f.id, e); }}
-      onDragOver={e => drag.over_(f.id, e)} onDrop={e => drag.drop(f.id, e)} onDragEnd={drag.end}>
-      <button type="button" ref={swatch} className="sw-btn" style={{ background: `var(--tag${c}-bg)` }} aria-expanded={palOpen}
-        aria-label={'Cor da tag ' + f.nome + ', ' + SW_NAMES[c] + '. Trocar cor'} title="Trocar cor" onClick={() => set({ pal: palOpen ? null : f.id })} />
-      <span className="inw"><CommitInput className="fname" maxLength={40} autoComplete="off" aria-label="Nome da tag" value={f.nome} onCommit={v => renameFolder(f.id, v)} /></span>
-      <span className="fct">{f.auto && <span className="fauto" title="Criada pela IA. Ao renomear, ela passa a ser sua.">IA</span>}{plural(count, '1 link', 'links')}</span>
-      <span className="fa">
-        <button type="button" className="btn sm icon" disabled={i === 0} aria-label={'Subir ' + f.nome} title="Subir" onClick={() => moveFolder(f.id, i - 1)}><IcoUp /></button>
-        <button type="button" className="btn sm icon" disabled={last} aria-label={'Descer ' + f.nome} title="Descer" onClick={() => moveFolder(f.id, i + 1)}><IcoDown /></button>
-        <button type="button" className="btn sm icon" aria-label={'Arquivar tag ' + f.nome} title="Arquivar tag" onClick={() => openModal({ kind: 'archive-folder', id: f.id })}><IcoArchive /></button>
-        <button type="button" className="btn sm icon danger" aria-label={'Excluir tag ' + f.nome} title="Excluir tag" onClick={() => openModal({ kind: 'confirm', id: f.id })}><IcoTrashSm /></button>
-      </span>
-      {palOpen && (
-        <div className="pal" role="radiogroup" aria-label={'Cor da tag ' + f.nome}>
-          {SW_NAMES.map((name, k) => (
-            <button key={k} type="button" className="sw-btn" role="radio" aria-checked={k === c} style={{ background: `var(--tag${k}-bg)` }} aria-label={name} title={name}
-              onClick={() => { setFolderColor(f.id, k); swatch.current?.focus(); }} />
-          ))}
-        </div>
-      )}
-    </li>
-  );
-}
 
 export function Settings() {
   const profile = useStore(s => s.profile), theme = useStore(s => s.theme), ai = useStore(s => s.ai), mode = useStore(s => s.mode);
@@ -59,21 +29,7 @@ export function Settings() {
   const arqCount = (id: string) => allLinks.filter(l => hasTag(l, id) && l.arquivadoEm).length;
   const file = useRef<HTMLInputElement>(null);
   const part = useStore(s => s.settingsPart);
-  const [dragId, setDragId] = useState<string | null>(null), [overId, setOverId] = useState<string | null>(null);
 
-  const drag = {
-    id: dragId, over: overId,
-    start: (id: string, e: DragEvent) => { setDragId(id); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', id); } catch { /* alguns navegadores recusam */ } },
-    over_: (id: string, e: DragEvent) => { if (!dragId) return; e.preventDefault(); setOverId(id === dragId ? null : id); },
-    drop: (id: string, e: DragEvent) => {
-      if (!dragId) return;
-      e.preventDefault();
-      const to = folders.findIndex(f => f.id === id);
-      if (to >= 0 && id !== dragId) moveFolder(dragId, to);
-      setDragId(null); setOverId(null);
-    },
-    end: () => { setDragId(null); setOverId(null); },
-  };
 
   return (
     <div className="settings" id="list" style={{ marginTop: 14 }}>
@@ -111,14 +67,20 @@ export function Settings() {
 
       {part === 'tags' && <>
       <section className="sblock" aria-labelledby="s-pastas">
-        <div className="shead"><h2 id="s-pastas">Tags</h2><button type="button" className="btn sm" onClick={() => openModal({ kind: 'new', then: { type: 'stay' } })}>Nova tag</button></div>
+        <div className="shead"><h2 id="s-pastas">Tags</h2><button type="button" className="btn sm" onClick={() => openModal({ kind: 'new', then: { type: 'stay' }, fresh: true })}>Nova tag</button></div>
         {!folders.length
           ? <p className="snote">Nenhuma tag ainda. Crie a primeira para organizar seus links.</p>
           : (
             <>
-              <p className="snote">Use as setas para mudar a ordem. Com mouse, também dá para arrastar. A ordem vale para o menu e para a lista de tags ao salvar.</p>
-              <ul className="flist" id="flist">
-                {folders.map((f, i) => <FolderRow key={f.id} f={f} i={i} last={i === folders.length - 1} count={counts.by.get(f.id) || 0} drag={drag} />)}
+              <p className="snote">Toque numa tag para mudar o nome, a cor, arquivar ou excluir.</p>
+              <ul className="tag-cloud">
+                {byName(folders).map(f => (
+                  <li key={f.id}>
+                    <button type="button" className="tag tag-edit" data-c={colorOf(f)} data-s={shapeOf(f)} aria-label={'Editar tag ' + f.nome + ', ' + plural(counts.by.get(f.id) || 0, '1 link', 'links')} onClick={() => openModal({ kind: 'edit', id: f.id })}>
+                      {f.nome}<span className="tc-n">{counts.by.get(f.id) || 0}</span>
+                    </button>
+                  </li>
+                ))}
               </ul>
             </>
           )}
