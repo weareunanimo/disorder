@@ -50,12 +50,21 @@ export async function boot() {
   window.addEventListener('beforeinstallprompt', holdInstall);
   window.addEventListener('appinstalled', () => markSetup('app'));
   watchUpdates();
-  // Tocar fora de uma folha (no fundo escurecido) só fecha a folha. O toque não pode "vazar" e abrir o que está atrás.
-  document.addEventListener('pointerdown', e => {
-    if (!(e.target as HTMLElement | null)?.closest?.('.cmenu-bd')) return;
-    const eat = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
-    document.addEventListener('click', eat, { capture: true, once: true });
-    setTimeout(() => document.removeEventListener('click', eat, true), 700);
+  // Tocar fora de uma folha (no fundo escurecido) só fecha a folha. O gesto inteiro fica no fundo: nada que está
+  // atrás recebe o toque, nem os seletores nativos, que abrem já no encostar do dedo.
+  // Com uma folha aberta, tudo fora dela conta como fundo, inclusive o aviso que sobe para o topo (menos o Desfazer dele).
+  const onBackdrop = (e: Event) => {
+    const t = e.target as HTMLElement | null;
+    if (!t?.closest || !document.querySelector('.cmenu-bd')) return false;
+    return !t.closest('.sheet, .cmenu, .toast button');
+  };
+  document.addEventListener('pointerdown', e => { if (onBackdrop(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('mousedown', e => { if (onBackdrop(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('click', e => {
+    if (!onBackdrop(e)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    // O painel de Confira e salve não fecha por toque fora, para não perder o link por engano.
+    set({ newMenu: false, profileOpen: false, cardMenu: null, cardMenuTags: false });
   }, true);
   // Saiu do app ou fechou a aba no meio de uma edição: grava na hora, sem esperar a pausa de digitação.
   window.addEventListener('pagehide', flushItems);
