@@ -1527,7 +1527,8 @@ kbd { display: inline-block; padding: 1px 6px; border: 1.5px solid var(--ink); b
 @media (max-width: 1024px) {
   /* O iPhone sobe a tela ao abrir o teclado: a janela acompanha, senão o topo (e o Voltar) fica escondido. */
   .lv { top: var(--vvt, 0px); bottom: var(--kb, 0px); }
-  .lv:not(.note) .lv-media { position: sticky; top: 0; z-index: 2; }
+  /* A janela inteira rola, mídia junto: assim o campo tocado pode subir para o meio da tela. */
+  .lv:not(.note) .lv-media { position: static; }
   .lv.r9x16 .lv-media { height: min(45dvh, calc(100vw * 16 / 9)); }
   .lv.r1x1 .lv-media { max-height: 45dvh; }
   .lv-side { flex: 1 0 auto; }
@@ -1648,7 +1649,7 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 @keyframes dock-in { from { translate: -50% 16px; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
 body.has-dock .main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
-body.has-dock .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+body.has-dock:not(:has(.overlay, .cmenu-bd)) .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
 /* Bolinha vermelha no perfil enquanto faltar instalar o app ou o atalho. */
 .avatar.pending::after { content: ""; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--danger); border: 2px solid var(--ink); }
 

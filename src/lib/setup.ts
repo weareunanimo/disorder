@@ -6,6 +6,19 @@ const KEY = 'disorder.setup';
 /** O atalho do iPhone abre este endereço com o link colado depois do "=". Fragmento não exige codificar o link. */
 export const SHARE_HASH = '#salvar=';
 
+/** Nome do navegador em uso, para as instruções falarem do que a pessoa tem na mão. Vazio quando não dá para saber. */
+export function browserName(): string {
+  if (typeof navigator === 'undefined') return '';
+  const ua = navigator.userAgent;
+  if (/CriOS|Chrome\/.*Mobile|Chrome\//.test(ua) && !/Edg|EdgiOS|OPR|OPiOS|SamsungBrowser/.test(ua)) return 'Chrome';
+  if (/EdgiOS|Edg\//.test(ua)) return 'Edge';
+  if (/FxiOS|Firefox\//.test(ua)) return 'Firefox';
+  if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
+  if (/OPiOS|OPR\//.test(ua)) return 'Opera';
+  if (/Safari\//.test(ua) && /Version\//.test(ua)) return 'Safari';
+  return '';
+}
+
 export function platform(): Plat {
   if (typeof navigator === 'undefined') return 'desktop';
   const ua = navigator.userAgent;

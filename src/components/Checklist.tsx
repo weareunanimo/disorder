@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Link, ListItem } from '../types';
 import { patchItem } from '../actions';
 import { listStats, newItem, ordered } from '../lib/notes';
+import { revealOnFocus } from '../lib/reveal';
 import { IcoCheck, IcoPlus, IcoX } from './icons';
 
 /**
@@ -56,14 +57,14 @@ export function Checklist({ link: l, autoFocus }: { link: Link; autoFocus?: bool
             <button type="button" className="ck-box" role="checkbox" aria-checked={it.ok} aria-label={(it.ok ? 'Desmarcar ' : 'Marcar ') + (it.t || 'item')}
               onClick={() => edit(it.id, { ok: !it.ok })}>{it.ok && <IcoCheck />}</button>
             <input ref={el => { if (el) refs.current.set(it.id, el); else refs.current.delete(it.id); }} className="ck-t" value={it.t} placeholder="Item"
-              aria-label="Item da lista" enterKeyHint="next" maxLength={500} onChange={e => edit(it.id, { t: e.target.value })} onKeyDown={onKey(it)} />
+              aria-label="Item da lista" enterKeyHint="next" maxLength={500} onFocus={revealOnFocus} onChange={e => edit(it.id, { t: e.target.value })} onKeyDown={onKey(it)} />
             <button type="button" className="ck-del" aria-label={'Tirar ' + (it.t || 'item')} title="Tirar da lista" onMouseDown={e => e.preventDefault()} onClick={() => remove(it.id)}><IcoX /></button>
           </li>
         ))}
         <li className="ck-it ck-new">
           <span className="ck-box ck-plus" aria-hidden="true"><IcoPlus /></span>
           <input className="ck-t" value={draft} placeholder={items.length ? 'Adicionar item' : 'Adicionar lista'} aria-label={items.length ? 'Adicionar item à lista' : 'Adicionar uma lista'}
-            enterKeyHint="done" maxLength={500} onChange={e => setDraft(e.target.value)}
+            enterKeyHint="done" maxLength={500} onFocus={revealOnFocus} onChange={e => setDraft(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); addDraft(); } }} onBlur={addDraft} />
         </li>
       </ul>

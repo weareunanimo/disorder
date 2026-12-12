@@ -58,6 +58,7 @@ export function Settings() {
   const arq = useStore(s => s.foldersArq), allLinks = useStore(s => s.links);
   const arqCount = (id: string) => allLinks.filter(l => hasTag(l, id) && l.arquivadoEm).length;
   const file = useRef<HTMLInputElement>(null);
+  const part = useStore(s => s.settingsPart);
   const [dragId, setDragId] = useState<string | null>(null), [overId, setOverId] = useState<string | null>(null);
 
   const drag = {
@@ -76,7 +77,7 @@ export function Settings() {
 
   return (
     <div className="settings" id="list" style={{ marginTop: 14 }}>
-      <section className="sblock" aria-labelledby="s-perfil">
+      {part === 'conta' && <section className="sblock" aria-labelledby="s-perfil">
         <h2 id="s-perfil">Perfil</h2>
         <label className="f">Nome<span className="inw"><CommitInput id="pf-nome" maxLength={60} autoComplete="name" placeholder="Como você quer ser chamado" value={profile.nome} onCommit={v => { void setProfileName(v); }} /></span></label>
         {profile.email && <div className="f">E-mail<p className="sval">{profile.email}</p></div>}
@@ -106,8 +107,9 @@ export function Settings() {
             <button type="button" className="btn" onClick={signOut}>Sair da conta</button>
           </div>
         )}
-      </section>
+      </section>}
 
+      {part === 'tags' && <>
       <section className="sblock" aria-labelledby="s-pastas">
         <div className="shead"><h2 id="s-pastas">Tags</h2><button type="button" className="btn sm" onClick={() => openModal({ kind: 'new', then: { type: 'stay' } })}>Nova tag</button></div>
         {!folders.length
@@ -139,7 +141,9 @@ export function Settings() {
         </section>
       )}
 
-      <section className="sblock" aria-labelledby="s-dados">
+      </>}
+
+      {part === 'dados' && <section className="sblock" aria-labelledby="s-dados">
         <h2 id="s-dados">Dados</h2>
         <p className="snote">{mode === 'cloud' ? 'Seus links ficam salvos na sua conta e sincronizam entre os seus aparelhos.' : 'Modo local: seus links ficam só neste navegador.'}</p>
         <div className="srow">
@@ -157,7 +161,7 @@ export function Settings() {
             <button type="button" className="btn" disabled={refreshing} onClick={() => void refreshPreviews(false)}>{refreshing ? 'Atualizando' : 'Atualizar previews'}</button>
           </div>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

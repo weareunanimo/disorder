@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { set, useStore } from '../store';
 import { useVisible } from '../hooks/useVisible';
 import { addLinkToNote, backToNew, closeModal, dropIfEmpty, flushItems, openModal, patchItem, setArchived, tagItemNew, toast } from '../actions';
+import { revealOnFocus } from '../lib/reveal';
 import { Checklist } from '../components/Checklist';
 import { useKeyboardInset } from '../hooks/useKeyboard';
 import { isNote, ordered } from '../lib/notes';
@@ -83,7 +84,7 @@ function NoteField({ l }: { l: Link }) {
   return (
     <label className={'lv-notef' + (l.nota.trim() ? ' has' : '')}>
       <span className="sr">Nota</span>
-      <textarea ref={ref} value={l.nota} rows={1} maxLength={5000} placeholder="Adicionar nota" onChange={e => patchItem(l.id, { nota: e.target.value })} />
+      <textarea ref={ref} value={l.nota} rows={1} maxLength={5000} placeholder="Adicionar nota" onFocus={revealOnFocus} onChange={e => patchItem(l.id, { nota: e.target.value })} />
     </label>
   );
 }

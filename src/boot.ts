@@ -50,6 +50,13 @@ export async function boot() {
   window.addEventListener('beforeinstallprompt', holdInstall);
   window.addEventListener('appinstalled', () => markSetup('app'));
   watchUpdates();
+  // Tocar fora de uma folha (no fundo escurecido) só fecha a folha. O toque não pode "vazar" e abrir o que está atrás.
+  document.addEventListener('pointerdown', e => {
+    if (!(e.target as HTMLElement | null)?.closest?.('.cmenu-bd')) return;
+    const eat = (ev: Event) => { ev.preventDefault(); ev.stopPropagation(); };
+    document.addEventListener('click', eat, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener('click', eat, true), 700);
+  }, true);
   // Saiu do app ou fechou a aba no meio de uma edição: grava na hora, sem esperar a pausa de digitação.
   window.addEventListener('pagehide', flushItems);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushItems(); });

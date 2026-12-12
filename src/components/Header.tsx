@@ -8,7 +8,7 @@ import { useKeyboardInset } from '../hooks/useKeyboard';
 import { CFG } from '../config';
 import { kindLabel } from '../lib/kinds';
 import { tagsOf } from '../lib/tags';
-import { platform, setupDone, type Setup } from '../lib/setup';
+import { browserName, platform, setupDone, type Setup } from '../lib/setup';
 import { storeOf } from '../lib/stores';
 import { shortUrl, thumbOf } from '../lib/platforms';
 import { flyToCard } from '../lib/fly';
@@ -281,9 +281,10 @@ function NewButton() {
 function SetupList() {
   const setup = useStore(s => s.setup);
   const ios = platform() === 'ios';
+  const nav = browserName() || 'Navegador';
   const n = setupDone(setup);
   const items: [keyof Setup, string, string][] = [
-    ['app', 'Instalar o app', ios ? 'Safari, Compartilhar, Adicionar à Tela de Início' : 'Chrome, menu ⋮, Instalar app'],
+    ['app', 'Instalar o app', ios ? nav + ', Compartilhar, Adicionar à Tela de Início' : nav + ', menu ⋮, Instalar app'],
     ['share', ios ? 'Criar o atalho de compartilhar' : 'Salvar pelo Compartilhar', ios ? 'Salvar no disorder direto de qualquer app' : 'O disorder aparece no Compartilhar dos apps'],
   ];
   return (
@@ -324,6 +325,7 @@ function Profile() {
     return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc); };
   }, [open]);
   const goTo = (v: string) => () => { setProfileOpen(false); go(v); };
+  const part = (p: 'conta' | 'tags' | 'dados') => () => { set({ settingsPart: p }); setProfileOpen(false); go('settings'); window.scrollTo(0, 0); };
   const body = (
     <div ref={pop} className={'prof' + (sheet ? ' sheet' : '')} role="dialog" aria-label="Perfil">
       <div className="pf-who">
@@ -331,6 +333,9 @@ function Profile() {
         <span className="pf-id"><b>{profile.nome || (mode === 'cloud' ? 'Sua conta' : 'Neste aparelho')}</b><span>{profile.email || (mode === 'cloud' ? '' : 'Seus links ficam só neste navegador')}</span></span>
       </div>
       <SetupList />
+      <button type="button" className="pf-row" onClick={part('conta')}><IcoUser /><span>Conta</span></button>
+      <button type="button" className="pf-row" onClick={part('tags')}><IcoTag /><span>Tags</span></button>
+      <button type="button" className="pf-row" onClick={part('dados')}><IcoGear /><span>Dados</span></button>
       <button type="button" className="pf-row" onClick={goTo('archived')}><IcoArchive /><span>Arquivados</span><span className="pf-n">{c.arch}</span></button>
       {CFG.summarizeApi && (
         <div className="pf-row pf-sw">
@@ -342,7 +347,6 @@ function Profile() {
         <span className="pf-t"><b>Aparência</b></span>
         <div className="seg txt" role="group" aria-label="Aparência">{THEMES.map(([k, label]) => <button key={k} type="button" aria-pressed={theme === k} onClick={() => setTheme(k)}>{label}</button>)}</div>
       </div>
-      <button type="button" className="pf-row" onClick={goTo('settings')}><IcoGear /><span>Conta, tags e dados</span></button>
       {mode === 'cloud' && <button type="button" className="pf-row pf-out" onClick={() => { setProfileOpen(false); signOut(); }}>Sair</button>}
     </div>
   );
@@ -395,7 +399,7 @@ export function Dock() {
     return () => document.body.classList.remove('has-dock');
   }, [phone, show]);
   if (!phone || !show) return null;
-  return <nav className="dock" aria-label="Ações"><Profile /><NewButton /></nav>;
+  return <nav className="dock" aria-label="Ações"><NewButton /><Profile /></nav>;
 }
 
 /** Busca em largura total, logo abaixo das abas e da ordem. Fica presa no topo ao rolar, com o painel de salvar logo embaixo. */
