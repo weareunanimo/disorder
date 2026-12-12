@@ -10,13 +10,13 @@ export function TagPicker({ folders, value, onChange, onNew, label, id }: Props)
     <div className="f tagpick" role="group" aria-labelledby={id}>
       <span className="fl" id={id}>{label}</span>
       <div className="chips">
+        <button type="button" className="chip tp-new" onClick={onNew}>+ Nova tag</button>
         {folders.map(f => {
           const on = value.includes(f.id);
           return (
             <button key={f.id} type="button" className="chip tp" data-c={colorOf(f)} data-s={shapeOf(f)} aria-pressed={on} onClick={() => onChange(on ? withoutTag(value, f.id) : withTag(value, f.id))}>{on && <span className="ck" aria-hidden="true">✓</span>}{f.nome}</button>
           );
         })}
-        <button type="button" className="chip tp-new" onClick={onNew}>+ Nova tag</button>
       </div>
     </div>
   );

@@ -203,10 +203,10 @@ export function LinkView({ id, fresh }: { id: string; fresh?: 'note' | 'list' })
           <div className="lv-acts">
             {note
               ? <a className="btn outline sm lv-open" href={'https://wa.me/?text=' + encodeURIComponent(noteText(l))} target="_blank" rel="noopener noreferrer" aria-label="Mandar no WhatsApp" title="Mandar no WhatsApp"><IcoWhats />WhatsApp</a>
-              : <a className="btn primary sm lv-open" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={'Abrir ' + where + ' em nova aba'} title={'Abrir ' + where}>{label}<IcoOpen /></a>}
+              : <a className="btn outline sm lv-open" href={l.url} target="_blank" rel="noopener noreferrer" aria-label={'Abrir ' + where + ' em nova aba'} title={'Abrir ' + where}>{label}<IcoOpen /></a>}
             <button type="button" className="btn outline sm icon" aria-label={note ? 'Copiar texto' : 'Copiar link'} title={note ? 'Copiar texto' : 'Copiar link'} onClick={note ? () => navigator.clipboard?.writeText(noteText(l)).then(() => toast('Texto copiado.'), () => toast('Não consegui copiar.')) : copy}><IcoCopy /></button>
             {!note && <button type="button" className="btn outline sm icon" aria-label="Editar" title="Editar" onClick={() => openModal({ kind: 'link', id: l.id })}><IcoEdit /></button>}
-            <button type="button" className="btn outline sm icon" aria-label={arq ? 'Restaurar' : 'Arquivar'} title={arq ? 'Restaurar' : 'Arquivar'} onClick={() => { const to = next || prev; setArchived([l], !arq); if (to) goTo(to); else closeModal(); }}>{arq ? <IcoRestore /> : <IcoArchive />}</button>
+            <button type="button" className="btn outline sm icon" aria-label={arq ? 'Restaurar' : 'Arquivar'} title={arq ? 'Restaurar' : 'Arquivar'} onClick={() => { closeModal(); setArchived([l], !arq); }}>{arq ? <IcoRestore /> : <IcoArchive />}</button>
             <button type="button" className="btn outline sm icon danger" aria-label="Excluir" title="Excluir" onClick={() => openModal({ kind: 'delete', ids: [l.id], then: next || prev || undefined, back: l.id })}><IcoTrash /></button>
           </div>
         </div>

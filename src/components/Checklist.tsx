@@ -26,14 +26,16 @@ export function Checklist({ link: l, autoFocus }: { link: Link; autoFocus?: bool
     put([...items.slice(0, at), n, ...items.slice(at)]);
     setFocus(n.id);
   };
-  const remove = (id: string) => {
+  // Tirar pelo X só some com o item, sem mexer no foco nem na tela. Pelo teclado (apagar item vazio), volta para o anterior.
+  const remove = (id: string, refocus = false) => {
     const view = ordered(items), i = view.findIndex(x => x.id === id);
     put(items.filter(x => x.id !== id));
-    setFocus(view[i - 1]?.id ?? view[i + 1]?.id ?? null);
+    if (refocus) setFocus(view[i - 1]?.id ?? view[i + 1]?.id ?? null);
+    else (document.activeElement as HTMLElement | null)?.blur?.();
   };
   const onKey = (it: ListItem) => (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); if (it.t.trim()) addAfter(it.id); }
-    else if (e.key === 'Backspace' && !it.t && items.length > 1) { e.preventDefault(); remove(it.id); }
+    else if (e.key === 'Backspace' && !it.t && items.length > 1) { e.preventDefault(); remove(it.id, true); }
   };
   const { total, done } = listStats(l);
 
@@ -47,7 +49,7 @@ export function Checklist({ link: l, autoFocus }: { link: Link; autoFocus?: bool
               onClick={() => edit(it.id, { ok: !it.ok })}>{it.ok && <IcoCheck />}</button>
             <input ref={el => { if (el) refs.current.set(it.id, el); else refs.current.delete(it.id); }} className="ck-t" value={it.t} placeholder="Item"
               aria-label="Item da lista" enterKeyHint="next" maxLength={500} onChange={e => edit(it.id, { t: e.target.value })} onKeyDown={onKey(it)} />
-            <button type="button" className="ck-del" aria-label={'Tirar ' + (it.t || 'item')} title="Tirar da lista" onClick={() => remove(it.id)}><IcoX /></button>
+            <button type="button" className="ck-del" aria-label={'Tirar ' + (it.t || 'item')} title="Tirar da lista" onMouseDown={e => e.preventDefault()} onClick={() => remove(it.id)}><IcoX /></button>
           </li>
         ))}
       </ul>

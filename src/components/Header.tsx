@@ -16,7 +16,7 @@ import { temaKey } from '../lib/auto';
 import { sameName } from '../lib/folders';
 import { byName, colorOf, shapeOf } from '../lib/folders';
 import { FilterGroups } from './Toolbar';
-import { IcoApp, IcoArchive, IcoCheck, IcoGear, IcoChecklist, IcoNote, IcoPaste, IcoPlus, IcoSearch, IcoTag, IcoUser, IcoX } from './icons';
+import { IcoArchive, IcoCheck, IcoGear, IcoChecklist, IcoNote, IcoPaste, IcoPlus, IcoSearch, IcoTag, IcoUser, IcoX } from './icons';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 export const PASTE_KEY = MAC ? '⌘V' : 'Ctrl+V';
@@ -301,15 +301,6 @@ function SetupList() {
 }
 
 /** Ícone de app ao lado do perfil enquanto falta algum passo. Abre a explicação de instalar e compartilhar. */
-function AppButton() {
-  const setup = useStore(s => s.setup);
-  if (setup.app && setup.share) return null;
-  return (
-    <button type="button" className="appbtn" aria-label="Instalar o app e salvar pelo Compartilhar" title="Instalar o app" onClick={() => openGuide(setup.app ? 'share' : 'app')}>
-      <IcoApp />
-    </button>
-  );
-}
 
 const THEMES: [Theme, string][] = [['light', 'Claro'], ['dark', 'Escuro'], ['system', 'Sistema']];
 
@@ -317,6 +308,8 @@ const THEMES: [Theme, string][] = [['light', 'Claro'], ['dark', 'Escuro'], ['sys
 function Profile() {
   const open = useStore(s => s.profileOpen), profile = useStore(s => s.profile), mode = useStore(s => s.mode);
   const theme = useStore(s => s.theme), ai = useStore(s => s.ai);
+  // Bolinha vermelha fixa enquanto faltar instalar o app ou criar o atalho de compartilhar.
+  const pending = useStore(s => !(s.setup.app && s.setup.share));
   const c = useCounts();
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const sheet = open && isTouch();
@@ -355,7 +348,7 @@ function Profile() {
   );
   return (
     <>
-      <button ref={btn} type="button" className="avatar" aria-haspopup="dialog" aria-expanded={open} aria-label="Perfil e ajustes" title="Perfil e ajustes" onClick={() => setProfileOpen(!open)}>
+      <button ref={btn} type="button" className={'avatar' + (pending ? ' pending' : '')} aria-haspopup="dialog" aria-expanded={open} aria-label={'Perfil e ajustes' + (pending ? ', falta instalar o app ou o atalho' : '')} title="Perfil e ajustes" onClick={() => setProfileOpen(!open)}>
         {initial || <IcoUser />}
       </button>
       {open && (sheet ? createPortal(<><div className="cmenu-bd" aria-hidden="true" />{body}</>, document.body) : body)}
@@ -377,13 +370,32 @@ export function Tabs() {
 }
 
 export function Header() {
+  // No celular, Novo e perfil moram no menu fixo do rodapé.
+  const phone = useMedia('(max-width: 640px)');
+  if (phone) return null;
   return (
     <header className="hdr">
       <div className="hdr-in">
-        <div className="hdr-r"><NewButton /><AppButton /><Profile /></div>
+        <div className="hdr-r"><NewButton /><Profile /></div>
       </div>
     </header>
   );
+}
+
+/**
+ * Menu fixo do rodapé, só no celular: perfil e Novo, ao alcance do polegar.
+ * Aparece só nas telas principais (Tudo, Tags e dentro de uma tag); some com um item aberto e na seleção.
+ */
+export function Dock() {
+  const phone = useMedia('(max-width: 640px)');
+  const show = useStore(s => !s.modal && !s.sel.length && s.view !== 'archived' && s.view !== 'settings');
+  useEffect(() => {
+    const on = phone && show;
+    document.body.classList.toggle('has-dock', on);
+    return () => document.body.classList.remove('has-dock');
+  }, [phone, show]);
+  if (!phone || !show) return null;
+  return <nav className="dock" aria-label="Ações"><Profile /><NewButton /></nav>;
 }
 
 /** Busca em largura total, logo abaixo das abas e da ordem. Fica presa no topo ao rolar, com o painel de salvar logo embaixo. */

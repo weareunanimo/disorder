@@ -1638,3 +1638,31 @@ body.locked .toast, body:has(.overlay, .cmenu-bd) .toast { bottom: auto; top: ca
 .searchrow.scrolled { border-bottom-color: var(--ink); }
 .searchrow .omni { width: 100%; }
 .searchrow .building { max-width: none; margin: 10px 0 0; }
+
+/* Menu fixo do rodapé (celular): perfil e Novo. Só nas telas principais. */
+.dock { position: fixed; z-index: 35; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 10px;
+  padding: 6px; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); box-shadow: 3px 3px 0 var(--sh); animation: dock-in .2s cubic-bezier(.2, .7, .2, 1); }
+.dock .avatar { width: 44px; height: 44px; }
+.dock .newbtn { width: auto; height: 44px; padding: 0 18px 0 14px; border-radius: 999px; }
+.dock .newbtn span { display: inline; }
+@keyframes dock-in { from { translate: -50% 16px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .dock { animation: none; } }
+body.has-dock .main { padding-bottom: calc(110px + env(safe-area-inset-bottom)); }
+body.has-dock .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+/* Bolinha vermelha no perfil enquanto faltar instalar o app ou o atalho. */
+.avatar.pending::after { content: ""; position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: var(--danger); border: 2px solid var(--ink); }
+
+/* Tags numa linha só, rolando para o lado, em ordem alfabética: na edição, no Confira e salve e na janela do item.
+   A borda da direita esmaece para mostrar que tem mais. */
+.building .bd-pick, .lv-pick .bd-pick, .tagpick .chips, .lv-tags {
+  flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; padding-bottom: 2px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.building .bd-pick::-webkit-scrollbar, .lv-pick .bd-pick::-webkit-scrollbar, .tagpick .chips::-webkit-scrollbar, .lv-tags::-webkit-scrollbar { display: none; }
+.building .bd-pick > *, .lv-pick .bd-pick > *, .tagpick .chips > *, .lv-tags > * { flex: none; }
+.building .bd-pick, .lv-pick .bd-pick, .tagpick .chips, .lv-tags { padding-right: 28px; }
+
+/* Anotar: dois botões; o campo abre no lugar deles. */
+.jot-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.jot-btns .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jot-btns { flex-wrap: nowrap; } .jot-btns .btn { flex: 1 1 0; min-width: 0; width: auto; justify-content: center; gap: 6px; }
+.jot.jot-btns { flex-direction: row; }
