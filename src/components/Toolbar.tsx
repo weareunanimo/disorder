@@ -123,9 +123,10 @@ export function ViewSwitch() {
   const layout = useStore(s => s.layout), wide = useWide();
   return (
     <div className="seg view" role="group" aria-label="Visualização">
-      <button type="button" aria-pressed={layout === 'cards' || (layout === 'list' && !wide)} aria-label="Grade" title="Grade: cartões com resumo" onClick={() => setLayout('cards')}><IcoCards /></button>
-      {wide && <button type="button" aria-pressed={layout === 'list'} aria-label="Lista" title="Lista: uma linha por link" onClick={() => setLayout('list')}><IcoList /></button>}
-      <button type="button" aria-pressed={layout === 'gallery'} aria-label="Galeria" title="Galeria: só as imagens, mais links por tela" onClick={() => setLayout('gallery')}><IcoGallery /></button>
+      {/* No celular e no tablet são só dois modos de verdade: cartões (a galeria) e lista. A Grade com resumo é coisa de tela larga. */}
+      {wide && <button type="button" aria-pressed={layout === 'cards'} aria-label="Grade" title="Grade: cartões com resumo" onClick={() => setLayout('cards')}><IcoCards /></button>}
+      <button type="button" aria-pressed={layout === 'gallery' || (layout === 'cards' && !wide)} aria-label={wide ? 'Galeria' : 'Cartões'} title={wide ? 'Galeria: só as imagens, mais links por tela' : 'Cartões'} onClick={() => setLayout('gallery')}><IcoGallery /></button>
+      <button type="button" aria-pressed={layout === 'list'} aria-label="Lista" title="Lista: uma linha por link" onClick={() => setLayout('list')}><IcoList /></button>
     </div>
   );
 }
@@ -153,8 +154,10 @@ function ActiveFilters() {
  * Linha de contexto, logo abaixo do cabeçalho: onde estou (com Voltar dentro de uma tag),
  * quantos links, ordem e visualização. Não conta como elemento do cabeçalho.
  */
+const SETTINGS_T = { conta: 'Conta', tags: 'Tags', dados: 'Dados' } as const;
+
 export function SubBar({ count }: { count: number }) {
-  const view = useStore(s => s.view), folders = useStore(s => s.folders), sort = useStore(s => s.sort);
+  const view = useStore(s => s.view), folders = useStore(s => s.folders), sort = useStore(s => s.sort), part = useStore(s => s.settingsPart);
   const hasLinks = useStore(s => s.links.length > 0);
   const n = useStore(s => filterCount(s, s.view));
   const notes = useVisible().filter(l => !l.url).length, nLinks = count - notes;
@@ -171,7 +174,7 @@ export function SubBar({ count }: { count: number }) {
       <div className="sb-l">
         {showBack && <button type="button" className="sb-back" onClick={() => go(back)}><IcoBack />{back === 'tags' ? 'Tags' : 'Tudo'}</button>}
         {!showBack && <Tabs />}
-        <h1 id="view-title" className={showBack ? '' : 'sr'}>{searching ? 'Busca' : viewTitle(view, folders)}</h1>
+        <h1 id="view-title" className={showBack ? '' : 'sr'}>{searching ? 'Busca' : view === 'settings' ? SETTINGS_T[part] : viewTitle(view, folders)}</h1>
         {folder && <button type="button" className="sb-edit" aria-label={'Editar tag ' + folder.nome} title="Editar tag" onClick={() => openModal({ kind: 'edit', id: folder.id })}><IcoEdit /></button>}
         {view !== 'settings' && (showBack || searching) && <span className="sb-n">{grid ? plural(folders.length, '1 tag', 'tags') : (hits && searching ? plural(hits, '1 tag', 'tags') + ', ' : '') + items + (n ? ' com filtro' : '')}</span>}
       </div>

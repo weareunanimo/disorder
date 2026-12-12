@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useStore } from './store';
 import { useGlobalEvents } from './hooks/useGlobalEvents';
 import { Brand, LoadError, Toast } from './components/Bits';
-import { Header, SearchRow } from './components/Header';
+import { Dock, Header, SearchRow } from './components/Header';
 import { SubBar } from './components/Toolbar';
 import { TagHits, TagsGrid } from './components/TagsGrid';
 import { useVisible } from './hooks/useVisible';
@@ -53,6 +53,7 @@ export function App() {
       </main>
       <ModalHost />
       <SelectionBar />
+      <Dock />
       <Toast />
     </>
   );

@@ -56,6 +56,8 @@ export interface State extends FilterState {
   prevView: View | null;
   filtersOpen: boolean;
   layout: Layout;
+  /** Qual parte de Ajustes está aberta: cada item do perfil abre só a sua. */
+  settingsPart: 'conta' | 'tags' | 'dados';
   /** Tags escolhidas no diálogo de salvar. */
   dest: string[];
   pal: string | null;
@@ -119,6 +121,7 @@ export const useStore = create<State>(() => ({
   prevView: null,
   filtersOpen: false,
   // Galeria é a visualização principal. Quem já escolheu outra continua com a sua.
+  settingsPart: 'conta',
   layout: (['cards', 'list', 'gallery'] as const).find(v => v === read('brica.layout')) || 'gallery',
   dest: [],
   pal: null,

@@ -1,12 +1,12 @@
-import { byName } from '../lib/folders';
+import { byName, colorOf, SW_NAMES } from '../lib/folders';
 import { useEffect, useRef, useState } from 'react';
 import { get, set, useStore, type ModalState, type Then } from '../store';
 import { useKeyboardInset } from '../hooks/useKeyboard';
-import { IcoBack } from '../components/icons';
-import { archiveFolder, backToNew, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
+import { IcoArchive, IcoBack, IcoRestore, IcoTrash } from '../components/icons';
+import { archiveFolder, backToNew, setFolderColor, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
 import type { Link } from '../types';
 import { isArch } from '../lib/filters';
-import { PLAT, autoTitle, fmtDate, fmtDuration, shortUrl } from '../lib/platforms';
+import { PLAT, autoTitle, fmtDate, fmtDuration, shortUrl, tidyTyping } from '../lib/platforms';
 import { CFG } from '../config';
 import { useSortedFolders } from '../hooks/useVisible';
 import { Preview } from '../components/LinkList';
@@ -52,7 +52,7 @@ function LinkDialog({ link: l }: { link: Link }) {
       </div>
       {unreadable && <p className="hint">Este {l.plataforma === 'web' ? 'site' : 'link'} não deixou ler o título e a imagem. O link foi salvo assim mesmo, e você pode escrever o título abaixo.</p>}
       <form className="mform" noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
-        <label className="f">Título<span className="inw"><input type="text" name="titulo" maxLength={140} autoComplete="off" placeholder={l.tituloIA || l.tituloAuto || autoTitle(l)} value={titulo} onChange={e => setTitulo(e.target.value)} /></span></label>
+        <label className="f">Título<span className="inw"><input type="text" name="titulo" maxLength={140} autoComplete="off" placeholder={l.tituloIA || l.tituloAuto || autoTitle(l)} value={titulo} onChange={e => setTitulo(tidyTyping(e.target.value))} /></span></label>
         {!arch && (
           <TagPicker id="lt-tags" label="Tags" folders={folders} value={tags} onChange={setPastas} onNew={() => {
             set({ draft: { id: l.id, titulo, nota, tags } });
@@ -62,8 +62,8 @@ function LinkDialog({ link: l }: { link: Link }) {
         <label className="f">Nota<span className="inw"><textarea name="nota" rows={3} maxLength={600} placeholder="Por que você guardou este link?" value={nota} onChange={e => setNota(e.target.value)} /></span></label>
         <div className="row mfoot">
           {arch
-            ? <><button type="button" className="btn danger" onClick={() => { set({ draft: null, modal: { kind: 'purge', ids: [l.id] } }); }}>Excluir de vez</button><button type="button" className="btn outline" onClick={() => archive(false)}>Restaurar</button></>
-            : <button type="button" className="btn ghost" onClick={() => archive(true)}>Arquivar</button>}
+            ? <><button type="button" className="btn outline icon danger" aria-label="Excluir de vez" title="Excluir de vez" onClick={() => { set({ draft: null, modal: { kind: 'purge', ids: [l.id] } }); }}><IcoTrash /></button><button type="button" className="btn outline icon" aria-label="Restaurar" title="Restaurar" onClick={() => archive(false)}><IcoRestore /></button></>
+            : <button type="button" className="btn outline icon" aria-label="Arquivar" title="Arquivar" onClick={() => archive(true)}><IcoArchive /></button>}
           <span className="sp" />
           <button type="button" className="btn outline" onClick={cancelModal}>Cancelar</button>
           <button type="submit" className="btn primary">Salvar</button>
@@ -86,8 +86,12 @@ function FolderDialog({ m }: { m: Extract<ModalState, { kind: 'new' | 'edit' }> 
       <form noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }} onSubmit={e => { e.preventDefault(); submit(); }}>
         <label className="f">Nome<span className="inw"><input type="text" id="folder-nome" name="nome" maxLength={40} autoComplete="off" placeholder="Por exemplo, Receitas" value={nome} onChange={e => setNome(e.target.value)} /></span></label>
         <p className="ferr" role="alert">{err}</p>
-        <div className="row">
-          {f && <button type="button" className="btn danger" style={{ marginRight: 'auto' }} onClick={() => openModal({ kind: 'confirm', id: f.id })}>Excluir tag</button>}
+        {f && <TagColor f={f} />}
+        <div className="row tag-foot">
+          {f && <>
+            <button type="button" className="btn outline icon" aria-label="Arquivar tag" title="Arquivar tag" onClick={() => openModal({ kind: 'archive-folder', id: f.id })}><IcoArchive /></button>
+            <button type="button" className="btn outline icon danger" style={{ marginRight: 'auto' }} aria-label="Excluir tag" title="Excluir tag" onClick={() => openModal({ kind: 'confirm', id: f.id })}><IcoTrash /></button>
+          </>}
           <button type="button" className="btn outline" onClick={cancelModal}>Cancelar</button>
           <button type="submit" className="btn primary">{f ? 'Salvar' : 'Criar tag'}</button>
         </div>
@@ -96,15 +100,33 @@ function FolderDialog({ m }: { m: Extract<ModalState, { kind: 'new' | 'edit' }> 
   );
 }
 
+/** Cor da tag no diálogo de editar: troca na hora. */
+function TagColor({ f }: { f: { id: string; cor?: number } }) {
+  const live = useStore(s => s.folders.find(x => x.id === f.id));
+  const c = live ? colorOf(live) : 0;
+  return (
+    <div className="f">
+      <span id="tc-l">Cor</span>
+      <div className="pal tag-pal" role="radiogroup" aria-labelledby="tc-l">
+        {SW_NAMES.map((name, k) => (
+          <button key={k} type="button" className="sw-btn" role="radio" aria-checked={k === c} style={{ background: `var(--tag${k}-bg)` }} aria-label={name} title={name} onClick={() => setFolderColor(f.id, k)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /** Nova tag pelo menu Novo: tela cheia como Novo link, Nota e Lista, com Voltar e Salvar no topo. */
 function NewTagScreen({ then }: { then?: Then }) {
+  // Vindo de Ajustes, Voltar só fecha; vindo do menu Novo, volta para ele.
+  const back = useStore(s => s.view) === 'settings' ? closeModal : backToNew;
   const [nome, setNome] = useState(''), [err, setErr] = useState('');
   const root = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
   useKeyboardInset(root);
   useEffect(() => {
     document.body.classList.add('locked');
     input.current?.focus({ preventScroll: true });
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); backToNew(); } };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); back(); } };
     document.addEventListener('keydown', esc, true);
     return () => { document.body.classList.remove('locked'); document.removeEventListener('keydown', esc, true); };
   }, []);
@@ -113,7 +135,7 @@ function NewTagScreen({ then }: { then?: Then }) {
     <div className="overlay lv-ov" onMouseDown={e => { if (e.target === e.currentTarget) closeModal(); }}>
       <form ref={root as unknown as React.RefObject<HTMLFormElement>} className="lv note add" role="dialog" aria-modal="true" aria-labelledby="nt-h" noValidate onSubmit={e => { e.preventDefault(); submit(); }}>
         <div className="lv-top">
-          <button type="button" className="lv-x" aria-label="Voltar para o menu Novo" title="Voltar" onClick={backToNew}><IcoBack /></button>
+          <button type="button" className="lv-x" aria-label="Voltar" title="Voltar" onClick={back}><IcoBack /></button>
           <button type="submit" className="btn primary sm lv-done" disabled={!nome.trim()}>Salvar</button>
         </div>
         <div className="lv-info">

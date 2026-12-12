@@ -67,8 +67,8 @@ const LinkCard = memo(function LinkCard({ link: l, folders, selected, flash, loa
   return (
     <div className="swipe" ref={ref} data-id={l.id} data-open={open || undefined} {...bind}>
     <div className="tray" role="group" aria-label={'Ações rápidas de ' + titulo}>
-      <button type="button" className="t-arq" tabIndex={open ? 0 : -1} onClick={() => setArchived([l], !arq)}>{arq ? <IcoRestore /> : <IcoArchive />}<span>{arq ? 'Restaurar' : 'Arquivar'}</span></button>
-      <button type="button" className="t-del" tabIndex={open ? 0 : -1} onClick={() => deleteLink(l.id)}><IcoTrash /><span>Excluir</span></button>
+      <button type="button" className="t-arq" tabIndex={open ? 0 : -1} aria-label={arq ? 'Restaurar' : 'Arquivar'} title={arq ? 'Restaurar' : 'Arquivar'} onClick={() => setArchived([l], !arq)}>{arq ? <IcoRestore /> : <IcoArchive />}</button>
+      <button type="button" className="t-del" tabIndex={open ? 0 : -1} aria-label="Excluir" title="Excluir" onClick={() => deleteLink(l.id)}><IcoTrash /></button>
     </div>
     <article className={'link k-' + kind + (l.url ? '' : ' is-note') + (flash ? ' flash' : '') + (loading ? ' loading' : '')} data-id={l.id} style={vtName(l.id)} data-selected={selected || undefined} aria-busy={loading || undefined}>
       <button type="button" className="pick" role="checkbox" aria-checked={selected} aria-label={'Selecionar ' + titulo}
@@ -169,8 +169,9 @@ export function LinkList() {
     return () => io.disconnect();
   }, [more, limit]);
 
-  const gallery = layout === 'gallery';
-  const cls = 'list ' + (gallery ? 'gallery' : layout === 'list' && wide ? 'compact' : 'grid') + (sel.length ? ' has-sel' : '');
+  // Fora da tela larga, a Grade com resumo vira a galeria: lá só existem cartões e lista.
+  const gallery = layout === 'gallery' || (layout === 'cards' && !wide);
+  const cls = 'list ' + (gallery ? 'gallery' : layout === 'list' ? 'compact' : 'grid') + (sel.length ? ' has-sel' : '');
   const style = { marginTop: 14 };
   if (!loaded && !loadError) return <div className={cls} id="list" style={style}><div className="empty"><b>Carregando seus links</b></div></div>;
   if (loadError) return <div className={cls} id="list" style={style} />;

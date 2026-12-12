@@ -1,5 +1,5 @@
 import { backend, get, set, setBackend } from './store';
-import { toast, applyTheme, busy, checkClipboard, enrichPending, fixView, capture, holdInstall, markSetup, mergeFresh } from './actions';
+import { toast, applyTheme, busy, checkClipboard, enrichPending, fixView, capture, holdInstall, markSetup, mergeFresh, flushItems } from './actions';
 import { linkIn } from './lib/setup';
 import { localBackend, type Snapshot } from './data/backend';
 import { normLink } from './lib/tags';
@@ -50,6 +50,25 @@ export async function boot() {
   window.addEventListener('beforeinstallprompt', holdInstall);
   window.addEventListener('appinstalled', () => markSetup('app'));
   watchUpdates();
+  // Tocar fora de uma folha (no fundo escurecido) só fecha a folha. O gesto inteiro fica no fundo: nada que está
+  // atrás recebe o toque, nem os seletores nativos, que abrem já no encostar do dedo.
+  // Com uma folha aberta, tudo fora dela conta como fundo, inclusive o aviso que sobe para o topo (menos o Desfazer dele).
+  const onBackdrop = (e: Event) => {
+    const t = e.target as HTMLElement | null;
+    if (!t?.closest || !document.querySelector('.cmenu-bd')) return false;
+    return !t.closest('.sheet, .cmenu, .toast button');
+  };
+  document.addEventListener('pointerdown', e => { if (onBackdrop(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('mousedown', e => { if (onBackdrop(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('click', e => {
+    if (!onBackdrop(e)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    // O painel de Confira e salve não fecha por toque fora, para não perder o link por engano.
+    set({ newMenu: false, profileOpen: false, cardMenu: null, cardMenuTags: false });
+  }, true);
+  // Saiu do app ou fechou a aba no meio de uma edição: grava na hora, sem esperar a pausa de digitação.
+  window.addEventListener('pagehide', flushItems);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushItems(); });
   if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => { /* instalação é opcional */ });
 
   let first = true;

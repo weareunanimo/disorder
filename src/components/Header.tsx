@@ -8,15 +8,15 @@ import { useKeyboardInset } from '../hooks/useKeyboard';
 import { CFG } from '../config';
 import { kindLabel } from '../lib/kinds';
 import { tagsOf } from '../lib/tags';
-import { platform, setupDone, type Setup } from '../lib/setup';
+import { browserName, platform, setupDone, type Setup } from '../lib/setup';
 import { storeOf } from '../lib/stores';
-import { shortUrl, thumbOf } from '../lib/platforms';
+import { shortUrl, thumbOf, tidyTyping } from '../lib/platforms';
 import { flyToCard } from '../lib/fly';
 import { temaKey } from '../lib/auto';
 import { sameName } from '../lib/folders';
 import { byName, colorOf, shapeOf } from '../lib/folders';
 import { FilterGroups } from './Toolbar';
-import { IcoApp, IcoArchive, IcoCheck, IcoGear, IcoChecklist, IcoNote, IcoPaste, IcoPlus, IcoSearch, IcoTag, IcoUser, IcoX } from './icons';
+import { IcoArchive, IcoCheck, IcoGear, IcoChecklist, IcoNote, IcoPaste, IcoPlus, IcoSearch, IcoTag, IcoUser, IcoX } from './icons';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
 export const PASTE_KEY = MAC ? '⌘V' : 'Ctrl+V';
@@ -129,7 +129,7 @@ export function Building({ inline = false }: { inline?: boolean }) {
             <label className="f" htmlFor="bd-t">Título{!titulo.trim() && <span className="bd-req"> obrigatório</span>}
               <span className="inw bd-tw">
                 <textarea ref={titleRef} id="bd-t" rows={1} value={titulo} placeholder="Escreva um título" aria-invalid={tried && !titulo.trim() || undefined} enterKeyHint="done"
-                  onChange={e => setTitulo(e.target.value.replace(/\s*\n+\s*/g, ' '))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
+                  onChange={e => setTitulo(tidyTyping(e.target.value.replace(/\s*\n+\s*/g, ' ')))} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }} />
                 {titulo && <button type="button" className="bd-clear" aria-label="Limpar o título" title="Limpar" onClick={() => { setTitulo(''); titleRef.current?.focus(); }}><IcoX /></button>}
               </span>
             </label>
@@ -281,9 +281,10 @@ function NewButton() {
 function SetupList() {
   const setup = useStore(s => s.setup);
   const ios = platform() === 'ios';
+  const nav = browserName() || 'Navegador';
   const n = setupDone(setup);
   const items: [keyof Setup, string, string][] = [
-    ['app', 'Instalar o app', ios ? 'Safari, Compartilhar, Adicionar à Tela de Início' : 'Chrome, menu ⋮, Instalar app'],
+    ['app', 'Instalar o app', ios ? nav + ', Compartilhar, Adicionar à Tela de Início' : nav + ', menu ⋮, Instalar app'],
     ['share', ios ? 'Criar o atalho de compartilhar' : 'Salvar pelo Compartilhar', ios ? 'Salvar no disorder direto de qualquer app' : 'O disorder aparece no Compartilhar dos apps'],
   ];
   return (
@@ -301,15 +302,6 @@ function SetupList() {
 }
 
 /** Ícone de app ao lado do perfil enquanto falta algum passo. Abre a explicação de instalar e compartilhar. */
-function AppButton() {
-  const setup = useStore(s => s.setup);
-  if (setup.app && setup.share) return null;
-  return (
-    <button type="button" className="appbtn" aria-label="Instalar o app e salvar pelo Compartilhar" title="Instalar o app" onClick={() => openGuide(setup.app ? 'share' : 'app')}>
-      <IcoApp />
-    </button>
-  );
-}
 
 const THEMES: [Theme, string][] = [['light', 'Claro'], ['dark', 'Escuro'], ['system', 'Sistema']];
 
@@ -317,6 +309,8 @@ const THEMES: [Theme, string][] = [['light', 'Claro'], ['dark', 'Escuro'], ['sys
 function Profile() {
   const open = useStore(s => s.profileOpen), profile = useStore(s => s.profile), mode = useStore(s => s.mode);
   const theme = useStore(s => s.theme), ai = useStore(s => s.ai);
+  // Bolinha vermelha fixa enquanto faltar instalar o app ou criar o atalho de compartilhar.
+  const pending = useStore(s => !(s.setup.app && s.setup.share));
   const c = useCounts();
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const sheet = open && isTouch();
@@ -331,6 +325,7 @@ function Profile() {
     return () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc); };
   }, [open]);
   const goTo = (v: string) => () => { setProfileOpen(false); go(v); };
+  const part = (p: 'conta' | 'tags' | 'dados') => () => { set({ settingsPart: p }); setProfileOpen(false); go('settings'); window.scrollTo(0, 0); };
   const body = (
     <div ref={pop} className={'prof' + (sheet ? ' sheet' : '')} role="dialog" aria-label="Perfil">
       <div className="pf-who">
@@ -338,6 +333,9 @@ function Profile() {
         <span className="pf-id"><b>{profile.nome || (mode === 'cloud' ? 'Sua conta' : 'Neste aparelho')}</b><span>{profile.email || (mode === 'cloud' ? '' : 'Seus links ficam só neste navegador')}</span></span>
       </div>
       <SetupList />
+      <button type="button" className="pf-row" onClick={part('conta')}><IcoUser /><span>Conta</span></button>
+      <button type="button" className="pf-row" onClick={part('tags')}><IcoTag /><span>Tags</span></button>
+      <button type="button" className="pf-row" onClick={part('dados')}><IcoGear /><span>Dados</span></button>
       <button type="button" className="pf-row" onClick={goTo('archived')}><IcoArchive /><span>Arquivados</span><span className="pf-n">{c.arch}</span></button>
       {CFG.summarizeApi && (
         <div className="pf-row pf-sw">
@@ -349,13 +347,12 @@ function Profile() {
         <span className="pf-t"><b>Aparência</b></span>
         <div className="seg txt" role="group" aria-label="Aparência">{THEMES.map(([k, label]) => <button key={k} type="button" aria-pressed={theme === k} onClick={() => setTheme(k)}>{label}</button>)}</div>
       </div>
-      <button type="button" className="pf-row" onClick={goTo('settings')}><IcoGear /><span>Conta, tags e dados</span></button>
       {mode === 'cloud' && <button type="button" className="pf-row pf-out" onClick={() => { setProfileOpen(false); signOut(); }}>Sair</button>}
     </div>
   );
   return (
     <>
-      <button ref={btn} type="button" className="avatar" aria-haspopup="dialog" aria-expanded={open} aria-label="Perfil e ajustes" title="Perfil e ajustes" onClick={() => setProfileOpen(!open)}>
+      <button ref={btn} type="button" className={'avatar' + (pending ? ' pending' : '')} aria-haspopup="dialog" aria-expanded={open} aria-label={'Perfil e ajustes' + (pending ? ', falta instalar o app ou o atalho' : '')} title="Perfil e ajustes" onClick={() => setProfileOpen(!open)}>
         {initial || <IcoUser />}
       </button>
       {open && (sheet ? createPortal(<><div className="cmenu-bd" aria-hidden="true" />{body}</>, document.body) : body)}
@@ -377,13 +374,32 @@ export function Tabs() {
 }
 
 export function Header() {
+  // No celular, Novo e perfil moram no menu fixo do rodapé.
+  const phone = useMedia('(max-width: 640px)');
+  if (phone) return null;
   return (
     <header className="hdr">
       <div className="hdr-in">
-        <div className="hdr-r"><NewButton /><AppButton /><Profile /></div>
+        <div className="hdr-r"><NewButton /><Profile /></div>
       </div>
     </header>
   );
+}
+
+/**
+ * Menu fixo do rodapé, só no celular: perfil e Novo, ao alcance do polegar.
+ * Aparece só nas telas principais (Tudo, Tags e dentro de uma tag); some com um item aberto e na seleção.
+ */
+export function Dock() {
+  const phone = useMedia('(max-width: 640px)');
+  const show = useStore(s => !s.modal && !s.sel.length && s.view !== 'archived' && s.view !== 'settings');
+  useEffect(() => {
+    const on = phone && show;
+    document.body.classList.toggle('has-dock', on);
+    return () => document.body.classList.remove('has-dock');
+  }, [phone, show]);
+  if (!phone || !show) return null;
+  return <nav className="dock" aria-label="Ações"><NewButton /><Profile /></nav>;
 }
 
 /** Busca em largura total, logo abaixo das abas e da ordem. Fica presa no topo ao rolar, com o painel de salvar logo embaixo. */

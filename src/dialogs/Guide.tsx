@@ -3,7 +3,7 @@ import { useStore } from '../store';
 import { closeModal, installApp, markSetup } from '../actions';
 import { Modal } from './Modal';
 import { IcoCheck, IcoCopy, IcoX } from '../components/icons';
-import { platform, SHARE_HASH, type Plat } from '../lib/setup';
+import { browserName, platform, SHARE_HASH, type Plat } from '../lib/setup';
 
 /** Ícone do disorder dentro das ilustrações. */
 const AppIcon = ({ big }: { big?: boolean }) => <img className={'il-app' + (big ? ' big' : '')} src="/icon-192.png" alt="" />;
@@ -14,7 +14,7 @@ function Phone({ children, label }: { children: ReactNode; label: string }) {
 }
 
 const IllChromeMenu = () => (
-  <Phone label="Menu do Chrome com Instalar app em destaque">
+  <Phone label="Menu do navegador com Instalar app em destaque">
     <div className="il-bar"><span className="il-url" /><span className="il-dots hl">⋮</span></div>
     <div className="il-menu">
       <span>Nova guia</span><span>Histórico</span><span className="hl">Instalar app</span><span className="il-off">Adicionar à tela inicial</span>
@@ -22,7 +22,7 @@ const IllChromeMenu = () => (
   </Phone>
 );
 const IllSafariAdd = () => (
-  <Phone label="Menu de compartilhar do Safari com Adicionar à Tela de Início em destaque">
+  <Phone label="Menu de compartilhar do navegador com Adicionar à Tela de Início em destaque">
     <div className="il-sheet">
       <span>Copiar</span><span>Adicionar aos Favoritos</span><span className="hl">Adicionar à Tela de Início</span>
     </div>
@@ -109,7 +109,7 @@ export function Guide({ part }: { part?: 'app' | 'share' }) {
             <Part id="gd-app" title="Instale o app" done={setup.app} onDone={v => markSetup('app', v)} ill={<IllChromeMenu />}>
               {here === 'android' && canInstall && <button type="button" className="btn primary gd-cta" onClick={() => void installApp()}>Instalar agora</button>}
               <Steps items={[
-                <>Abra o disorder no <b>Chrome</b>.</>,
+                <>Abra o disorder no {browserName() ? <b>{browserName()}</b> : 'navegador'}.</>,
                 <>Toque no menu <b>⋮</b>.</>,
                 <>Escolha <b>Instalar app</b>. Adicionar à tela inicial cria só um atalho e não entra no Compartilhar.</>,
               ]} />
@@ -126,7 +126,7 @@ export function Guide({ part }: { part?: 'app' | 'share' }) {
           <>
             <Part id="gd-app" title="Instale o app" done={setup.app} onDone={v => markSetup('app', v)} ill={<IllSafariAdd />}>
               <Steps items={[
-                <>Abra o disorder no <b>Safari</b>.</>,
+                <>Abra o disorder no {browserName() ? <b>{browserName()}</b> : 'navegador'}.</>,
                 <>Toque em <b>Compartilhar</b>. Se não estiver na barra, fica no menu <b>⋯</b>.</>,
                 <>Escolha <b>Adicionar à Tela de Início</b>, deixe <b>Abrir como app web</b> ligado e toque em <b>Adicionar</b>.</>,
               ]} />
@@ -145,7 +145,7 @@ export function Guide({ part }: { part?: 'app' | 'share' }) {
                 <code>{addr}</code>
                 <button type="button" className="btn" onClick={() => void copy()}>{copied ? <><IcoCheck />Copiado</> : <><IcoCopy />Copiar</>}</button>
               </div>
-              <p className="gd-note">O atalho abre o disorder no seu navegador padrão (Safari ou Chrome). Na primeira vez, entre na sua conta por lá também. Os nomes das ações podem mudar um pouco conforme a versão do iOS: procure pela palavra URL.</p>
+              <p className="gd-note">O atalho abre o disorder no seu navegador padrão. Na primeira vez, entre na sua conta por lá também. Os nomes das ações podem mudar um pouco conforme a versão do iOS: procure pela palavra URL.</p>
             </Part>
           </>
         )}

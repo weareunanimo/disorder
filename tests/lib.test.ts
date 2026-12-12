@@ -325,3 +325,26 @@ describe('nome do site na origem', () => {
     expect(siteName('localhost')).toBe('localhost');
   });
 });
+
+describe('nome do navegador', () => {
+  const as = async (ua: string) => { Object.defineProperty(globalThis, 'navigator', { value: { userAgent: ua, maxTouchPoints: 5 }, configurable: true }); return (await import('../src/lib/setup')).browserName(); };
+  it('reconhece os navegadores do iPhone e do Android', async () => {
+    expect(await as('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/131.0 Mobile/15E148 Safari/604.1')).toBe('Chrome');
+    expect(await as('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1')).toBe('Safari');
+    expect(await as('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/133.0 Mobile/15E148 Safari/605.1.15')).toBe('Firefox');
+    expect(await as('Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/26.0 Chrome/122.0 Mobile Safari/537.36')).toBe('Samsung Internet');
+    expect(await as('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36')).toBe('Chrome');
+    expect(await as('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148')).toBe('');
+  });
+});
+
+describe('título sem aspas e começando por letra ou número', () => {
+  it('limpa aspas e símbolos do começo', async () => {
+    const { tidyTitle } = await import('../src/lib/platforms');
+    expect(tidyTitle('“Bolo de cenoura”')).toBe('Bolo de cenoura');
+    expect(tidyTitle('"Receita" da vó')).toBe('Receita da vó');
+    expect(tidyTitle('— 10 dicas de jardim')).toBe('10 dicas de jardim');
+    expect(tidyTitle('Pão d\'água')).toBe("Pão d'água");
+    expect(tidyTitle('«Ótimo»')).toBe('Ótimo');
+  });
+});
