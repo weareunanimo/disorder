@@ -67,8 +67,8 @@ const LinkCard = memo(function LinkCard({ link: l, folders, selected, flash, loa
   return (
     <div className="swipe" ref={ref} data-id={l.id} data-open={open || undefined} {...bind}>
     <div className="tray" role="group" aria-label={'Ações rápidas de ' + titulo}>
-      <button type="button" className="t-arq" tabIndex={open ? 0 : -1} onClick={() => setArchived([l], !arq)}>{arq ? <IcoRestore /> : <IcoArchive />}<span>{arq ? 'Restaurar' : 'Arquivar'}</span></button>
-      <button type="button" className="t-del" tabIndex={open ? 0 : -1} onClick={() => deleteLink(l.id)}><IcoTrash /><span>Excluir</span></button>
+      <button type="button" className="t-arq" tabIndex={open ? 0 : -1} aria-label={arq ? 'Restaurar' : 'Arquivar'} title={arq ? 'Restaurar' : 'Arquivar'} onClick={() => setArchived([l], !arq)}>{arq ? <IcoRestore /> : <IcoArchive />}</button>
+      <button type="button" className="t-del" tabIndex={open ? 0 : -1} aria-label="Excluir" title="Excluir" onClick={() => deleteLink(l.id)}><IcoTrash /></button>
     </div>
     <article className={'link k-' + kind + (l.url ? '' : ' is-note') + (flash ? ' flash' : '') + (loading ? ' loading' : '')} data-id={l.id} style={vtName(l.id)} data-selected={selected || undefined} aria-busy={loading || undefined}>
       <button type="button" className="pick" role="checkbox" aria-checked={selected} aria-label={'Selecionar ' + titulo}

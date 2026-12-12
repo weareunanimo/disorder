@@ -2,7 +2,7 @@ import { byName, colorOf, SW_NAMES } from '../lib/folders';
 import { useEffect, useRef, useState } from 'react';
 import { get, set, useStore, type ModalState, type Then } from '../store';
 import { useKeyboardInset } from '../hooks/useKeyboard';
-import { IcoBack } from '../components/icons';
+import { IcoArchive, IcoBack, IcoRestore, IcoTrash } from '../components/icons';
 import { archiveFolder, backToNew, setFolderColor, cancelModal, closeModal, deleteFolder, folderById, openModal, purge, save, setArchived, submitFolder, toast, deleteLink, deleteSelected } from '../actions';
 import type { Link } from '../types';
 import { isArch } from '../lib/filters';
@@ -62,8 +62,8 @@ function LinkDialog({ link: l }: { link: Link }) {
         <label className="f">Nota<span className="inw"><textarea name="nota" rows={3} maxLength={600} placeholder="Por que você guardou este link?" value={nota} onChange={e => setNota(e.target.value)} /></span></label>
         <div className="row mfoot">
           {arch
-            ? <><button type="button" className="btn danger" onClick={() => { set({ draft: null, modal: { kind: 'purge', ids: [l.id] } }); }}>Excluir de vez</button><button type="button" className="btn outline" onClick={() => archive(false)}>Restaurar</button></>
-            : <button type="button" className="btn ghost" onClick={() => archive(true)}>Arquivar</button>}
+            ? <><button type="button" className="btn outline icon danger" aria-label="Excluir de vez" title="Excluir de vez" onClick={() => { set({ draft: null, modal: { kind: 'purge', ids: [l.id] } }); }}><IcoTrash /></button><button type="button" className="btn outline icon" aria-label="Restaurar" title="Restaurar" onClick={() => archive(false)}><IcoRestore /></button></>
+            : <button type="button" className="btn outline icon" aria-label="Arquivar" title="Arquivar" onClick={() => archive(true)}><IcoArchive /></button>}
           <span className="sp" />
           <button type="button" className="btn outline" onClick={cancelModal}>Cancelar</button>
           <button type="submit" className="btn primary">Salvar</button>
@@ -87,13 +87,11 @@ function FolderDialog({ m }: { m: Extract<ModalState, { kind: 'new' | 'edit' }> 
         <label className="f">Nome<span className="inw"><input type="text" id="folder-nome" name="nome" maxLength={40} autoComplete="off" placeholder="Por exemplo, Receitas" value={nome} onChange={e => setNome(e.target.value)} /></span></label>
         <p className="ferr" role="alert">{err}</p>
         {f && <TagColor f={f} />}
-        {f && (
-          <div className="row tag-more">
-            <button type="button" className="btn outline sm" onClick={() => openModal({ kind: 'archive-folder', id: f.id })}>Arquivar tag</button>
-            <button type="button" className="btn danger sm" onClick={() => openModal({ kind: 'confirm', id: f.id })}>Excluir tag</button>
-          </div>
-        )}
-        <div className="row">
+        <div className="row tag-foot">
+          {f && <>
+            <button type="button" className="btn outline icon" aria-label="Arquivar tag" title="Arquivar tag" onClick={() => openModal({ kind: 'archive-folder', id: f.id })}><IcoArchive /></button>
+            <button type="button" className="btn outline icon danger" style={{ marginRight: 'auto' }} aria-label="Excluir tag" title="Excluir tag" onClick={() => openModal({ kind: 'confirm', id: f.id })}><IcoTrash /></button>
+          </>}
           <button type="button" className="btn outline" onClick={cancelModal}>Cancelar</button>
           <button type="submit" className="btn primary">{f ? 'Salvar' : 'Criar tag'}</button>
         </div>

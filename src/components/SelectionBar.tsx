@@ -50,14 +50,14 @@ export function SelectionBar() {
       <span className="sep" aria-hidden="true" />
       {arch ? (
         <>
-          <button type="button" onClick={() => archiveSelected(false)}><IcoRestore />Restaurar</button>
-          <button type="button" className="warn" onClick={() => openModal({ kind: 'purge', ids: sel.slice() })}><IcoTrash /><span className="long">Excluir de vez</span><span className="short">Excluir</span></button>
+          <button type="button" aria-label="Restaurar" title="Restaurar" onClick={() => archiveSelected(false)}><IcoRestore /></button>
+          <button type="button" className="warn" aria-label="Excluir de vez" title="Excluir de vez" onClick={() => openModal({ kind: 'purge', ids: sel.slice() })}><IcoTrash /></button>
         </>
       ) : (
         <>
           <button type="button" data-move ref={trigger} aria-haspopup="menu" aria-expanded={menu} aria-label="Tags" onClick={() => set({ menu: !menu })}><IcoMove /><span className="lbl">Tags</span><IcoChevron /></button>
-          <button type="button" className="warn" aria-label="Excluir" title="Excluir" onClick={() => openModal({ kind: 'delete', ids: sel.slice() })}><IcoTrash /><span className="lbl">Excluir</span></button>
-          <button type="button" className="strong" onClick={() => archiveSelected(true)}><IcoArchive />Arquivar</button>
+          <button type="button" className="warn" aria-label="Excluir" title="Excluir" onClick={() => openModal({ kind: 'delete', ids: sel.slice() })}><IcoTrash /></button>
+          <button type="button" className="strong" aria-label="Arquivar" title="Arquivar" onClick={() => archiveSelected(true)}><IcoArchive /></button>
           {menu && (
             <div className="menu" role="menu" aria-label="Tags dos links selecionados">
               <div className="mh">Tags</div>

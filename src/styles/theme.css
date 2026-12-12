@@ -1710,3 +1710,5 @@ body.has-dock:not(:has(.overlay, .cmenu-bd)) .toast { bottom: calc(84px + env(sa
 .tag-edit.chip { gap: 8px; padding: 0 12px; background: var(--surface); color: var(--fg); font: 600 14px/1 var(--f-body); text-transform: none; letter-spacing: 0; }
 .tc-sw { width: 12px; height: 12px; flex: none; border: 2px solid var(--ink); border-radius: 3px; }
 .tag-edit .tc-n { color: var(--muted-fg); opacity: 1; }
+.mfoot .btn.icon, .tag-more .btn.icon { width: 44px; min-width: 44px; height: 44px; }
+.tag-foot .btn.icon { width: 44px; min-width: 44px; height: 44px; } .modal .row.tag-foot { flex-wrap: nowrap; }
