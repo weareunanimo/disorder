@@ -376,11 +376,12 @@ export function Tabs() {
 export function Header() {
   // No celular, Novo e perfil moram no menu fixo do rodapé.
   const phone = useMedia('(max-width: 640px)');
+  const loading = useStore(s => !s.loaded && !s.loadError);
   if (phone) return null;
   return (
     <header className="hdr">
       <div className="hdr-in">
-        <div className="hdr-r"><NewButton /><Profile /></div>
+        <div className="hdr-r">{loading ? <span className="skel sk-row" aria-hidden="true"><i className="sk-b sk-new" /><i className="sk-b sk-av" /></span> : <><NewButton /><Profile /></>}</div>
       </div>
     </header>
   );
@@ -398,7 +399,9 @@ export function Dock() {
     document.body.classList.toggle('has-dock', on);
     return () => document.body.classList.remove('has-dock');
   }, [phone, show]);
+  const loading = useStore(s => !s.loaded && !s.loadError);
   if (!phone || !show) return null;
+  if (loading) return <nav className="dock skel" aria-hidden="true"><i className="sk-b sk-new" /><i className="sk-b sk-av" /></nav>;
   return <nav className="dock" aria-label="Ações"><NewButton /><Profile /></nav>;
 }
 

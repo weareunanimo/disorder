@@ -1722,11 +1722,11 @@ body.has-dock:not(:has(.overlay, .cmenu-bd)) .toast { bottom: calc(84px + env(sa
   animation: sk-shine 1.25s linear infinite;
 }
 .skel .sk-g, .skel .sk-c { opacity: 0; animation: sk-shine 1.25s linear infinite, sk-in .35s cubic-bezier(.2, .7, .2, 1) forwards; animation-delay: 0s, calc(var(--i) * 40ms); }
-.sk-g { position: relative; aspect-ratio: 3 / 4; border: 2px solid var(--ink); border-radius: var(--g-r); display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: var(--g-pad); }
+.sk-g { position: relative; aspect-ratio: 3 / 4; border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--g-r); display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: var(--g-pad); }
 @media (min-width: 901px) { .sk-g { aspect-ratio: 5 / 7; } }
 .sk-g .sk-l { background: color-mix(in srgb, var(--fg) 14%, transparent); animation: none; }
 .sk-g .sk-pill { width: 52%; height: var(--g-b); border-radius: 999px; background: color-mix(in srgb, var(--fg) 18%, transparent); animation: none; margin-top: 2px; }
-.sk-c { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; border: 2px solid var(--ink); background: var(--surface) !important; animation-name: sk-in !important; }
+.sk-c { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); background: var(--surface) !important; animation-name: sk-in !important; }
 .list.grid .sk-c { box-shadow: 5px 5px 0 var(--sh); min-height: 132px; }
 .list.compact .sk-c { border-width: 0 0 2px; padding: 14px 4px; }
 .sk-c > span { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
@@ -1738,3 +1738,18 @@ body.has-dock:not(:has(.overlay, .cmenu-bd)) .toast { bottom: calc(84px + env(sa
 @media (prefers-reduced-motion: reduce) {
   .skel .sk-g, .skel .sk-c, .skel .sk-l, .skel .sk-th { animation: none; opacity: 1; }
 }
+/* esqueleto dos controles: abas, ordem, visualização, busca, Novo e perfil */
+.skel .sk-b { display: block; border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  background: linear-gradient(100deg, var(--sk-base) 30%, var(--sk-hi) 50%, var(--sk-base) 70%) var(--sk-base);
+  background-size: 300% 100%; background-attachment: fixed; animation: sk-shine 1.25s linear infinite; }
+.subbar.skel .sb-l, .subbar.skel .sb-r { display: flex; align-items: center; gap: 10px; }
+.sk-tabs { width: 132px; height: 44px; border-radius: 10px; }
+.sk-sort { width: 112px; height: 40px; border-radius: 10px; }
+.sk-seg { width: 80px; height: 38px; border-radius: 8px; }
+.sk-omni { width: 100%; height: 48px; border-radius: 12px; }
+.searchrow.skel { margin-bottom: 4px; }
+.sk-row { display: inline-flex; align-items: center; gap: 10px; }
+.sk-new { width: 112px; height: 44px; border-radius: 999px; }
+.sk-av { width: 44px; height: 44px; border-radius: 50%; }
+.dock.skel { --sk-base: color-mix(in srgb, var(--fg) 8%, var(--surface)); --sk-hi: color-mix(in srgb, var(--fg) 2%, var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .skel .sk-b { animation: none; } }

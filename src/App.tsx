@@ -42,6 +42,18 @@ function useScrollTopOnView() {
 
 function Content({ settings }: { settings: boolean }) {
   const view = useStore(s => s.view), n = useVisible().length, searching = useSearching();
+  const loading = useStore(s => !s.loaded && !s.loadError);
+  if (loading && !settings) return (
+    <section aria-labelledby="view-title">
+      <h1 className="sr" id="view-title">Carregando</h1>
+      <div className="subbar skel" aria-hidden="true">
+        <div className="sb-l"><i className="sk-b sk-tabs" /></div>
+        <div className="sb-r"><i className="sk-b sk-sort" /><i className="sk-b sk-seg" /></div>
+      </div>
+      <div className="searchrow skel" aria-hidden="true"><i className="sk-b sk-omni" /></div>
+      <LinkList />
+    </section>
+  );
   return (
     <section aria-labelledby="view-title">
       <SubBar count={n} />
