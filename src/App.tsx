@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useStore } from './store';
 import { useGlobalEvents } from './hooks/useGlobalEvents';
 import { Brand, LoadError, Toast } from './components/Bits';
@@ -26,6 +26,20 @@ function useBodyClasses() {
   }, [view, hasSel, sheet]);
 }
 
+/** Ao trocar de tela, começa no topo. Repete no quadro seguinte porque no iPhone a rolagem por inércia pode ganhar da primeira. */
+function useScrollTopOnView() {
+  const view = useStore(s => s.view), first = useRef(true);
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (useStore.getState().flash) return;   // abrir um link específico rola até ele
+    const top = () => window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    top();
+    const r1 = requestAnimationFrame(() => { top(); r2 = requestAnimationFrame(top); });
+    let r2 = 0;
+    return () => { cancelAnimationFrame(r1); cancelAnimationFrame(r2); };
+  }, [view]);
+}
+
 function Content({ settings }: { settings: boolean }) {
   const view = useStore(s => s.view), n = useVisible().length, searching = useSearching();
   return (
@@ -42,6 +56,7 @@ export function App() {
   const settings = useStore(s => s.view === 'settings' && s.loaded);
   useGlobalEvents();
   useBodyClasses();
+  useScrollTopOnView();
   if (phase === 'login') return <Login />;
   return (
     <>
