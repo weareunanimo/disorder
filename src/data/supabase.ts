@@ -1,6 +1,6 @@
 import type { SupabaseClient, Session } from '@supabase/supabase-js';
 import { CFG } from '../config';
-import type { Backend } from './backend';
+import type { Backend, Snapshot } from './backend';
 import type { Col, Folder, Link } from '../types';
 
 let client: SupabaseClient | null = null;
@@ -88,6 +88,7 @@ export function onSignedIn(fn: () => void) {
 }
 
 export async function signOut() {
+  clearCache();
   await client?.auth.signOut();
   location.reload();
 }
@@ -108,7 +109,19 @@ export async function authHeaders(): Promise<Record<string, string>> {
 type Row = { id: string; data: Record<string, unknown> };
 const toRec = <T,>(r: Row) => ({ ...r.data, id: r.id }) as T;
 
-export function supabaseBackend(c: SupabaseClient, busy: () => boolean): Backend {
+const CACHE = 'disorder.cache.';
+/** Última leitura guardada no aparelho: abre na hora e o servidor atualiza logo depois. */
+function readCache(uid: string): Snapshot | null {
+  try { const v = localStorage.getItem(CACHE + uid); return v ? JSON.parse(v) as Snapshot : null; } catch { return null; }
+}
+function writeCache(uid: string, d: Snapshot) {
+  try { localStorage.setItem(CACHE + uid, JSON.stringify(d)); } catch { /* sem espaço: segue sem cache */ }
+}
+export function clearCache() {
+  try { Object.keys(localStorage).filter(k => k.startsWith(CACHE)).forEach(k => localStorage.removeItem(k)); } catch { /* */ }
+}
+
+export function supabaseBackend(c: SupabaseClient, busy: () => boolean, uid = ''): Backend {
   const load = async () => {
     const [f, l] = await Promise.all([c.from('folders').select('id,data'), c.from('links').select('id,data')]);
     if (f.error) throw f.error;
@@ -118,7 +131,9 @@ export function supabaseBackend(c: SupabaseClient, busy: () => boolean): Backend
   return {
     mode: 'cloud',
     async start(onData, onError) {
-      const refresh = async () => { try { onData(await load()); } catch (e) { onError(e); } };
+      const refresh = async () => { try { const d = await load(); if (uid) writeCache(uid, d); onData(d); } catch (e) { onError(e); } };
+      const cached = uid ? readCache(uid) : null;
+      if (cached) onData(cached, true);
       await refresh();
       // Mudanças vindas de outro aparelho. Não atualiza no meio de uma edição aberta.
       c.channel('bb-sync').on('postgres_changes', { event: '*', schema: 'public' }, () => { if (!busy()) void refresh(); }).subscribe();

@@ -5,7 +5,7 @@ export interface Snapshot { folders: Folder[]; links: Link[] }
 export interface Backend {
   mode: 'local' | 'cloud';
   /** Entrega os dados (e depois as mudanças) por onData. */
-  start(onData: (d: Snapshot) => void, onError: (e: unknown) => void): Promise<void> | void;
+  start(onData: (d: Snapshot, cached?: boolean) => void, onError: (e: unknown) => void): Promise<void> | void;
   set(col: Col, id: string, rec: Folder | Link): Promise<void>;
   remove(col: Col, id: string): Promise<void>;
 }

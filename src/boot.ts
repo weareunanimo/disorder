@@ -72,12 +72,12 @@ export async function boot() {
   if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => { /* instalação é opcional */ });
 
   let first = true;
-  const onData = (d: Snapshot) => {
+  const onData = (d: Snapshot, cached = false) => {
     // Leitura do servidor que chega atrasada não apaga o que acabou de ser gravado aqui (ex.: link vindo do atalho).
     const folders = mergeFresh('folders', d.folders), links = mergeFresh('links', d.links);
     set({ folders: folders.filter(f => !f.arquivadaEm), foldersArq: folders.filter(f => f.arquivadaEm), links: links.map(normLink), loaded: true, loadError: false });
     fixView();
-    if (first) { first = false; if (!applyShare()) { missNotice(); void checkClipboard(); } enrichPending(); }
+    if (first && !cached) { first = false; if (!applyShare()) { missNotice(); void checkClipboard(); } enrichPending(); }
   };
   const onError = () => set({ loadError: true });
   /** Depois de carregar: avisa se o atalho chegou sem link. */
@@ -99,7 +99,7 @@ export async function boot() {
     else {
       const nome = session.user?.user_metadata?.nome;
       set({ profile: { email: session.user?.email || '', nome: typeof nome === 'string' ? nome : get().profile.nome } });
-      setBackend(supabaseBackend(getClient()!, busy));
+      setBackend(supabaseBackend(getClient()!, busy, session.user?.id || ''));
     }
     const b = backend();
     set({ mode: b.mode, phase: 'ready' });

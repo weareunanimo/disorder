@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { get, useStore } from '../store';
 import { deleteLink, openLink, openAddLink, setArchived, setSwipe, toggleSel } from '../actions';
 import { PASTE_KEY } from './Header';
@@ -173,7 +173,14 @@ export function LinkList() {
   const gallery = layout === 'gallery' || (layout === 'cards' && !wide);
   const cls = 'list ' + (gallery ? 'gallery' : layout === 'list' ? 'compact' : 'grid') + (sel.length ? ' has-sel' : '');
   const style = { marginTop: 14 };
-  if (!loaded && !loadError) return <div className={cls} id="list" style={style}><div className="empty"><b>Carregando seus links</b></div></div>;
+  if (!loaded && !loadError) return (
+    <div className={cls + ' skel'} id="list" style={style} role="status" aria-busy="true">
+      <span className="sr-only">Carregando seus links</span>
+      {Array.from({ length: gallery ? 12 : 6 }, (_, i) => gallery
+        ? <div key={i} className="sk-g" style={{ '--i': i } as CSSProperties} aria-hidden="true"><i className="sk-l w70" /><i className="sk-l w45" /><i className="sk-pill" /></div>
+        : <div key={i} className="sk-c" style={{ '--i': i } as CSSProperties} aria-hidden="true"><i className="sk-th" /><span><i className="sk-l w80" /><i className="sk-l w55" /><i className="sk-l w35" /></span></div>)}
+    </div>
+  );
   if (loadError) return <div className={cls} id="list" style={style} />;
   if (!visible.length) return <div className={cls} id="list" style={style}><Empty base={base.length} /></div>;
 
