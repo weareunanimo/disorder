@@ -105,6 +105,8 @@ export function go(view: View) {
     ...(isHome(view) && isHome(s.view) ? { q: s.q } : {}),
     ...(isFolder ? { dest: [view] } : {}),
   });
+  // Ao abrir outra tela, começa no topo e não onde o toque aconteceu.
+  if (view !== s.view) window.scrollTo(0, 0);
   void checkClipboard();
 }
 
