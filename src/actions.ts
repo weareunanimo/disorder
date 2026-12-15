@@ -95,6 +95,13 @@ const tagNames = (ids: string[]) => ids.map(id => folderById(id)?.nome).filter(B
 /* ===== Navegação e filtros ===== */
 export function resetFilters() { set({ ...EMPTY_FILTERS }); }
 
+/** Logo: volta para a tela principal, na última aba escolhida (Tudo ou Tags), sem busca, filtro ou janela aberta, e no topo. */
+export function goHome() {
+  set({ modal: null, newMenu: false, profileOpen: false, cardMenu: null, q: '' });
+  go(get().homeTab);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 export function go(view: View) {
   const s = get();
   const isFolder = !FIXED_VIEWS.includes(view);
@@ -105,6 +112,8 @@ export function go(view: View) {
     ...(isHome(view) && isHome(s.view) ? { q: s.q } : {}),
     ...(isFolder ? { dest: [view] } : {}),
   });
+  // Lembra a última aba principal escolhida, para o logo voltar para ela.
+  if (view === 'all' || view === 'tags') { set({ homeTab: view }); try { localStorage.setItem('disorder.tab', view); } catch { /* sem armazenamento */ } }
   // Ao abrir outra tela, começa no topo e não onde o toque aconteceu.
   if (view !== s.view) window.scrollTo(0, 0);
   void checkClipboard();
