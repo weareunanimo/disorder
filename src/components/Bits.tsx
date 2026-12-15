@@ -1,12 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { usePullReveal } from '../hooks/usePullReveal';
 import { useStore } from '../store';
-import { dismissToast } from '../actions';
+import { dismissToast, goHome } from '../actions';
 
 export function Brand() {
   const ref = useRef<HTMLDivElement>(null);
   usePullReveal(ref);
-  return <div className="brand" ref={ref} aria-hidden="true"><b>disorder</b></div>;
+  return (
+    <div className="brand" ref={ref}>
+      <button type="button" className="brand-home" aria-label="disorder, voltar para o início" onClick={goHome}><b>disorder</b></button>
+    </div>
+  );
 }
 
 export function Toast() {

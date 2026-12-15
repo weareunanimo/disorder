@@ -1753,3 +1753,8 @@ body.has-dock:not(:has(.overlay, .cmenu-bd)) .toast { bottom: calc(84px + env(sa
 .sk-av { width: 44px; height: 44px; border-radius: 50%; }
 .dock.skel { --sk-base: color-mix(in srgb, var(--fg) 8%, var(--surface)); --sk-hi: color-mix(in srgb, var(--fg) 2%, var(--surface)); }
 @media (prefers-reduced-motion: reduce) { .skel .sk-b { animation: none; } }
+
+/* Logo clicável: volta para a tela principal, na última aba escolhida. */
+.brand-home { all: unset; position: absolute; inset: 0; display: block; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.brand-home b { cursor: pointer; }
+.brand-home:focus-visible b { outline: 3px solid var(--ring); outline-offset: -6px; border-radius: 8px; }

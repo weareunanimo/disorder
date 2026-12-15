@@ -54,6 +54,8 @@ export interface State extends FilterState {
 
   view: View;
   prevView: View | null;
+  /** Última aba escolhida no seletor Tudo | Tags. O logo leva de volta para ela. */
+  homeTab: 'all' | 'tags';
   filtersOpen: boolean;
   layout: Layout;
   /** Qual parte de Ajustes está aberta: cada item do perfil abre só a sua. */
@@ -119,6 +121,7 @@ export const useStore = create<State>(() => ({
 
   view: 'all',
   prevView: null,
+  homeTab: (() => { try { return localStorage.getItem('disorder.tab') === 'tags' ? 'tags' : 'all'; } catch { return 'all'; } })(),
   filtersOpen: false,
   // Galeria é a visualização principal. Quem já escolheu outra continua com a sua.
   settingsPart: 'conta',
